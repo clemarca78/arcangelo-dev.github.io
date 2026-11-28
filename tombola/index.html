@@ -906,15 +906,30 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const pm = state.pmap && state.pmap.key === k ? state.pmap : null;
       const idx = pm ? (pm.map[n] !== undefined ? pm.map[n] : n - 1 + (pm.off || 0)) : undefined;
       const t = TombolaTemi.entry(k, n, idx, { drawn: state.drawn, max: state.max });
-      if (t) return { it: t.t, e: t.e, d: t.d || '', sp: t.sp, spk: t.spk };
+      if (t) return { it: t.t, e: t.e, d: t.d || '', sp: t.sp, spk: t.spk, id: t.id };
     }
     const s = SMORFIA[n];
     return kids() ? { it: s.kit, e: s.ke, d: s.soft ? '' : s.d } : { it: s.it, e: s.e, d: s.d };
   }
+  // Proverbi ginosini letti da una voce vera: i file audio sono in audio/ginosa/NNN.mp3 (NNN = numero del proverbio nell'elenco).
+  // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
+  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 36, 38, 39, 40, 61, 62, 63, 64, 65, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]);
+  // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Vincenzo Moro", 36, 40], ["Francesco Di Croce", 61, 65], ["Amelia Clemente", 101, 110]];
+  function creditoTema(k) {
+    const base = k ? TombolaTemi.credit(k) : '';
+    if (!base || (k !== 'ginosa' && k !== 'ginosa-bambini')) return base;
+    const nomi = LETTORI_GINOSA.filter(l => [...AUDIO_GINOSA].some(id => id >= l[1] && id <= l[2])).map(l => l[0]);
+    if (!nomi.length) return base;
+    return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)';
+  }
+  const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3';
+  let voiceAudio = null;
   function say(n) {
     if (!$('speak').checked || !('speechSynthesis' in window)) return;
     try {
       const en = entry(n), q = [];
+      if ($('smorfia').checked && en.id && AUDIO_GINOSA.has(en.id) && sayAudio(n, en)) return;
       q.push([(kids() ? words(n) : String(n)) + '.', 'it-IT']);   // prima il numero
       if ($('smorfia').checked) {
         spezza(TombolaTemi.speakable(en.sp || en.it)).forEach(c => q.push([c, 'it-IT']));   // poi la frase, a pezzi brevi (sigle e simboli letti come si pronunciano)
@@ -939,6 +954,43 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       });
     } catch (e) { voiceLeft = 0; }
   }
+  // Lettura con la registrazione: prima il numero (voce del dispositivo), poi l'audio del proverbio, poi la traduzione in italiano (se c'è).
+  // Se il file non si carica o non parte, ripiega sulla voce del dispositivo come per gli altri proverbi.
+  function sayAudio(n, en) {
+    try {
+      stopVoice();
+      const my = ++voiceGen;
+      const dopo = en.d ? spezza(TombolaTemi.speakable(en.sp || en.it)) : [];       // traduzione (i proverbi senza traduzione non hanno altro da leggere)
+      const ripiego = spezza(TombolaTemi.speakable(en.sp || en.it));                  // se manca l'audio: legge il testo
+      voiceLeft = 2 + dopo.length;
+      const finito = () => { if (my !== voiceGen) return; voiceLeft = Math.max(0, voiceLeft - 1); if (!voiceLeft) { voiceEnd = Date.now(); clearTimeout(voiceFail); } };
+      const parlaResto = lista => lista.forEach(c => { const u = new SpeechSynthesisUtterance(c); u.lang = 'it-IT'; u.rate = kids() ? .85 : .95; u.onend = finito; u.onerror = finito; speechSynthesis.speak(u); });
+      const audio = () => {
+        if (my !== voiceGen) return;
+        let fatto = false;
+        const fine = ok => {
+          if (fatto || my !== voiceGen) return; fatto = true; clearTimeout(voiceFail);
+          if (!ok) voiceLeft += ripiego.length - dopo.length;      // ripiego: al posto della traduzione legge il testo
+          finito(); parlaResto(ok ? dopo : ripiego);
+          if (!(ok ? dopo : ripiego).length) { voiceLeft = 0; voiceEnd = Date.now(); }
+        };
+        try {
+          if (!voiceAudio) voiceAudio = new Audio();
+          voiceAudio.onended = () => fine(true); voiceAudio.onerror = () => fine(false);
+          voiceAudio.src = audioUrl(en.id);
+          const pr = voiceAudio.play(); if (pr && pr.catch) pr.catch(() => fine(false));
+          voiceFail = setTimeout(() => { if (!fatto && voiceAudio.paused) fine(false); }, 4000);   // non parte (blocco del browser): ripiega
+        } catch (e) { fine(false); }
+      };
+      const u = new SpeechSynthesisUtterance((kids() ? words(n) : String(n)) + '.');
+      u.lang = 'it-IT'; u.rate = kids() ? .85 : .95;
+      u.onend = () => { finito(); audio(); }; u.onerror = () => { finito(); audio(); };
+      // se il browser non avvisa la fine del numero, parte comunque dopo qualche secondo
+      voiceFail = setTimeout(() => { if (my === voiceGen && voiceLeft === 2 + dopo.length) { finito(); audio(); } }, 6000);
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { voiceLeft = 0; return false; }
+  }
   // Divide una frase lunga in pezzi di circa 100 caratteri, a fine periodo o a una virgola: i browser tendono a interrompere le letture molto lunghe.
   function spezza(t) {
     const out = [];
@@ -955,7 +1007,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // La lettura della voce: l'estrazione automatica aspetta che finisca (e una breve pausa) prima del numero successivo.
   let voiceGen = 0, voiceLeft = 0, voiceEnd = 0, voiceFail = null;
-  function stopVoice() { voiceGen++; voiceLeft = 0; clearTimeout(voiceFail); try { speechSynthesis.cancel(); } catch (e) {} }
+  function stopVoice() { voiceGen++; voiceLeft = 0; clearTimeout(voiceFail); try { if (voiceAudio) voiceAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
   const voiceBusy = () => voiceLeft > 0 || Date.now() - voiceEnd < 900;
 
   // ---------- premi ----------
@@ -1045,7 +1097,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         ? 'Tema di questa partita: ' + TombolaTemi.name(state.sTheme) + (state.themeMode === 'auto' ? ' (cambia a ogni nuova partita)' : '') + moreHint(state.sTheme)
         : 'La pallina racconta la smorfia napoletana, in versione per bambini.';
     }
-    { const ck = activeThemeKey(), cr = ck ? TombolaTemi.credit(ck) : ''; $('themeCredit').hidden = !cr; $('themeCredit').textContent = cr; }
+    { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCredit').hidden = !cr; $('themeCredit').textContent = cr; }
     $('autoMark').checked = !!state.autoMark;
     if (isPlayer) {
       const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
@@ -1264,7 +1316,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ac';
+  const VERSION = '26.11.2026-af';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
