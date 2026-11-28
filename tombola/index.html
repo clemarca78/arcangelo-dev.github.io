@@ -24,6 +24,9 @@ body {
 main { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 h1 { font-size: 1.6rem; letter-spacing: .5px; }
 h1 span { color: var(--gold); }
+svg.logo { vertical-align: -.25em; }
+h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+h1 small.ver { flex-basis: 100%; }
 h1 small.ver { display: block; font-size: .68rem; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 2px; }
 h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px; }
 .panel { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
@@ -223,6 +226,10 @@ body.lim #saveNote, body.lim #storeWarn, body.lim #setupBox { display: none !imp
 .wiz-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .wiz-skip { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .85rem; padding: 6px; }
 .wiz-card .seg { grid-template-columns: minmax(0, 1fr); }
+.wiz-box { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 6px; font-size: .92rem; line-height: 1.45; }
+.wiz-box p { margin: 0; }
+.wiz-steps { margin: 4px 0 0 20px; display: grid; gap: 8px; color: var(--muted); }
+.wiz-steps b, .wiz-box p b { color: var(--text); }
 .wiz-sum { display: grid; gap: 6px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: .95rem; }
 #drawAnim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(11,17,32,.86); cursor: pointer; }
 #drawAnim[hidden] { display: none; }
@@ -340,10 +347,11 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="wizard" role="dialog" aria-modal="true" aria-label="Impostazione guidata" hidden><div class="wiz-card" id="wizCard"></div></div>
 <button id="limExit" class="host-only">✕ Esci dalla vista LIM</button>
 <button id="limAudio">🔇 Attiva audio</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logoTombola" viewBox="0 0 64 64"><defs><radialGradient id="lgBall" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d98a0b"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#lgBall)"/><ellipse cx="22" cy="17" rx="8" ry="5.5" fill="#fff" opacity=".85" transform="rotate(-30 22 17)"/><text x="32" y="43" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="25" fill="#1e1b4b">90</text></symbol></svg>
 <main>
   <div class="rejoin" id="rejoin" hidden></div>
   <header>
-    <h1>🎱 <span>Tombola</span><small class="ver" id="verHead" title="Versione dell'app. Se è diversa da quella degli altri giocatori, ricarica la pagina"></small></h1>
+    <h1><svg class="logo" width="34" height="34" role="img" aria-label="Tombola"><use href="#logoTombola"/></svg> <span>Tombola</span><small class="ver" id="verHead" title="Versione dell'app. Se è diversa da quella degli altri giocatori, ricarica la pagina"></small></h1>
     <div class="modes host-only">
       <button id="modeClassic">Classica</button>
       <button id="modeKids">🧒 Bambini</button>
@@ -481,7 +489,7 @@ details summary { cursor: pointer; font-weight: 600; }
           <button id="urnUndo">↩ Annulla ultimo</button>
         </div>
         <p class="hint" style="margin-top:8px">Estrai dall'urna, poi tocca il numero sul tabellone o scrivilo qui.</p>
-        <p class="hint" style="margin-top:6px">Stai usando l'<b>urna fisica</b>: i pulsanti Estrai e Auto sono nascosti. <button id="urnBack" style="padding:4px 10px">🎱 Estrai con l'app</button></p>
+        <p class="hint" style="margin-top:6px">Stai usando l'<b>urna fisica</b>: i pulsanti Estrai e Auto sono nascosti. <button id="urnBack" style="padding:4px 10px">🎰 Estrai con l'app</button></p>
       </div>
       <div class="fine" id="fine" hidden></div>
       <div class="btns">
@@ -573,7 +581,7 @@ details summary { cursor: pointer; font-weight: 600; }
     </details>
   </details>
 
-  <footer class="credit">🎱 Tombola · ideata e realizzata da <a href="../">Arcangelo Clemente</a> · <a href="privacy.html">🔒 Privacy</a> · <span id="ver" title="Se non è questo numero, ricarica la pagina"></span></footer>
+  <footer class="credit"><svg class="logo" width="16" height="16" aria-hidden="true"><use href="#logoTombola"/></svg> Tombola · ideata e realizzata da <a href="../">Arcangelo Clemente</a> · <a href="privacy.html">🔒 Privacy</a> · <span id="ver" title="Se non è questo numero, ricarica la pagina"></span></footer>
 </main>
 
 <script src="analytics.js"></script>
@@ -1352,7 +1360,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-av';
+  const VERSION = '26.11.2026-ax';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1525,6 +1533,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const link = el('input'); link.type = 'text'; link.readOnly = true; link.value = roomLink(); link.style.width = '100%'; link.style.marginTop = '8px';
     link.onfocus = () => link.select();
     right.append(link);
+    right.append(el('div', 'hint', '👉 Per far entrare un giocatore: deve inquadrare il QR con la fotocamera, oppure aprire il gioco, scrivere il codice nel riquadro «Sei un giocatore?» e premere «Entra nella stanza». Vale anche per chi arriva dopo.'));
     const vcount = Object.keys(conns).filter(k => k.startsWith('v:')).length;
     const lr = el('div', 'row');
     const lb = el('button', null, '📺 Apri schermo LIM'); lb.onclick = () => window.open(roomLink() + '&lim=1', '_blank');
@@ -2164,11 +2173,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // ---------- impostazione guidata (wizard) ----------
   // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
   const WIZ_SEEN = WIZ_SEEN_KEY;
-  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: 'no', tema: 'ginosa', stampa: 'si' };
-  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'lim', 'tema', 'fine'];
+  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: 'no', tema: 'ginosa', stampa: 'si', io: 'no' };
+  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'devices' || W.play === 'mixed' ? ['stanza'] : []), ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'lim', 'tema', 'fine'];
   function wizDefaults(who) {
     W.who = who; W.tema = who === 'bambini' ? 'ginosa-bambini' : 'ginosa';
-    W.stampa = 'si';
+    W.stampa = 'si'; W.io = 'no';
     W.lim = 'no'; W.src = 'app'; W.play = who === 'bambini' ? 'paper' : 'screen';
   }
   const wizTemaNome = k => k === 'napoletana' ? 'Smorfia napoletana' : k === 'auto' ? 'Un tema a sorpresa' : (TombolaTemi.name(k) || k);
@@ -2179,7 +2188,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const lista = wizList(), st = lista[W.step], k = W.who === 'bambini';
     $('wizCard').classList.toggle('ciao', st === 'ciao');
     if (st === 'ciao') {
-      $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><div style="font-size:3.2rem">🎱</div><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
+      $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><svg class="logo" width="92" height="92" role="img" aria-label="Tombola" style="margin:0 auto"><use href="#logoTombola"/></svg><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
         + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
         + '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>';
       $('wizStart').onclick = () => { W.step = 1; wizRender(); };
@@ -2200,6 +2209,19 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('play', 'paper', '📄 Cartelle di carta', 'Stampi le cartelle: ognuno segna i numeri a mano' + (k ? ' o con dei segnaposto' : ''), 'Ideale per: tanti giocatori senza dispositivi')
         + wizOpt('play', 'devices', '📱 Ognuno col proprio telefono o tablet', 'Si entra con un codice o un QR e il gioco controlla i premi', 'Ideale per: gruppi con un dispositivo a testa o giochi a distanza')
         + wizOpt('play', 'mixed', '🔀 Un po\' su carta e un po\' su dispositivo', 'Chi ha un tablet entra nella stanza, gli altri hanno il foglio', '')
+        + '</div>';
+    } else if (st === 'stanza') {
+      h += '<h3>Giocate con più dispositivi</h3>'
+        + '<div class="wiz-box"><b>👤 Chi estrae i numeri?</b><p>Li estrai <b>tu</b>, da questo dispositivo: tu sei il <b>conduttore</b>. Premi «Estrai» (o «Auto») e ogni numero compare da solo sui dispositivi di tutti. Gli altri non devono premere niente: guardano e segnano la loro cartella.</p></div>'
+        + '<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">'
+        + '<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>'
+        + '<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>'
+        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante «Copia link».</li>'
+        + '<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>'
+        + '<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>'
+        + '<b>Giochi anche tu?</b><div class="seg">'
+        + wizOpt('io', 'si', '🙋 Sì, gioco anch\'io', 'Le mie cartelle compaiono sotto il tabellone')
+        + wizOpt('io', 'no', '🎙️ No, faccio solo il conduttore', 'Estraggo i numeri e controllo i premi')
         + '</div>';
     } else if (st === 'stampa') {
       h += '<h3>Vuoi stampare cartelle e tabellone?</h3><p>Le cartelle di carta si stampano da una pagina apposita, dove puoi stampare anche il tabellone per segnare i numeri usciti.</p><div class="seg">'
@@ -2225,6 +2247,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       h += '<h3>Tutto pronto</h3><div class="wiz-sum">'
         + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
         + `<div>🎲 <b>${nome}</b></div>`
+        + ((W.play === 'devices' || W.play === 'mixed') ? `<div>🙋 ${W.io === 'si' ? 'Giochi anche tu' : 'Tu fai il conduttore'}: estrai i numeri e fai entrare gli altri con il QR o il codice</div>` : '')
         + ((W.play === 'paper' || W.play === 'mixed') ? `<div>🖨️ ${W.stampa === 'si' ? 'Da stampare: <b>cartelle e tabellone</b>' : 'Cartelle già pronte'}</div>` : '')
         + `<div>${W.lim === 'si' ? '📺 <b>Tabellone grande sulla LIM</b>' : '📺 Senza LIM'}</div>`
         + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
@@ -2272,6 +2295,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (k) { state.themeMode = W.tema; newKidTheme(); } else { state.adultMode = W.tema; newAdultTheme(); }
     save(); render(); broadcast();
     if (state.play !== W.play) setPlay(W.play);
+    if (W.play === 'devices' || W.play === 'mixed') state.hostPlays = W.io === 'si';
     state.stampaTab = (W.play === 'paper' || W.play === 'mixed') && W.stampa === 'si'; save();
     if (state.stampaTab) $('printBtn').click();   // porta alla pagina di stampa (nuova scheda), con il tabellone già spuntato
     if (W.lim === 'si') setLim(true);

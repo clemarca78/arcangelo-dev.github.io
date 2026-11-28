@@ -189,7 +189,9 @@ button.sec { background: #e2e8f0; color: #1e293b; }
   }
   function sheet(titleRight, cls) {
     const s = el('section', 'sheet' + (cls ? ' ' + cls : ''));
-    const h = el('header'); h.append(el('b', null, '🎱 TOMBOLA'), el('span', null, titleRight));
+    const h = el('header'); const marchio = el('b', null, 'TOMBOLA');
+    marchio.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 64 64" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fbbf24" stroke="#1e1b4b" stroke-width="3"/><text x="32" y="43" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="25" fill="#1e1b4b">90</text></svg>');
+    h.append(marchio, el('span', null, titleRight));
     s.append(h);
     return s;
   }
