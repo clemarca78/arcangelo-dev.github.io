@@ -199,7 +199,7 @@ body.kids .adult-only { display: none; }
 .savenote p { margin-top: 10px; font-size: .88rem; line-height: 1.4; color: #e2e8f0; }
 .note-player { display: none; text-align: left; }
 body.player .note-player { display: block; }
-body.lim #saveNote, body.lim #storeWarn { display: none !important; }
+body.lim #saveNote, body.lim #storeWarn, body.lim #setupBox { display: none !important; }
 .kid-only { display: none; }
 /* lettura QR con la fotocamera */
 #scanDlg { border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); padding: 14px; width: min(92vw, 520px); }
@@ -207,6 +207,10 @@ body.lim #saveNote, body.lim #storeWarn { display: none !important; }
 #scanDlg video { width: 100%; max-height: 60vh; border-radius: 10px; background: #000; display: block; }
 #scanDlg .row { justify-content: space-between; }
 /* animazione dell'estrazione */
+#setupBox { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 4px 16px; }
+#setupBox > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 12px 0; }
+#setupBox > summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+#setupBox .setup-in { display: grid; gap: 16px; padding: 4px 0 16px; }
 #wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow: auto; background-color: var(--bg); background-image: radial-gradient(at 0% 0%, rgba(56,189,248,.15), transparent 50%), radial-gradient(at 100% 0%, rgba(168,85,247,.15), transparent 50%); }
 .wiz-card.ciao { background: none; border: 0; text-align: center; }
 #wizard[hidden] { display: none; }
@@ -357,6 +361,17 @@ details summary { cursor: pointer; font-weight: 600; }
 
   <div class="warn" id="storeWarn" hidden>⚠️ Questo browser non permette di salvare i dati (forse stai usando la navigazione privata, oppure i dati del sito sono bloccati o la memoria è piena). La partita non verrà ricordata: se ricarichi o chiudi la pagina andrà persa.</div>
 
+  <section class="panel" id="joinPanel">
+    <h2>Entra nella stanza <span id="joinCode"></span></h2>
+    <input type="text" id="joinName" maxlength="20" placeholder="Il tuo nome" autocomplete="off">
+    <button class="primary" id="joinBtn">Entra</button>
+    <p class="hint" style="margin-top:10px">Scrivi il tuo nome o un nome di fantasia: lo vedrà solo chi estrae. <a href="privacy.html" style="color:var(--accent)">Privacy</a></p>
+    <p class="hint" style="margin-top:6px">Le tue cartelle e i numeri che segni restano su questo dispositivo: non usare la navigazione privata, o dovrai rientrare con nuove cartelle.</p>
+  </section>
+
+  <details class="host-only" id="setupBox">
+    <summary>⚙️ Impostazioni della partita <small>modalità, tema, come giocate</small></summary>
+    <div class="setup-in">
   <details class="panel savenote host-only" id="saveNote">
     <summary>ℹ️ Dove si salva la partita (e quando si può perdere)</summary>
     <p><b>Dove si salva:</b> la partita in corso, i numeri usciti, le cartelle, i tuoi temi e le impostazioni restano <b>solo nel browser di questo dispositivo</b>. Non vengono salvati su internet né su un server.</p>
@@ -371,14 +386,6 @@ details summary { cursor: pointer; font-weight: 600; }
     <p><b>Giocando con i dispositivi:</b> se chi estrae chiude la pagina, spegne il dispositivo o perde internet, la partita riparte da dove era e la stanza si riapre con lo stesso codice; i giocatori si ricollegano da soli. Se invece i dati del browser sono andati persi, la stanza va ricreata e i giocatori rientrano con nuove cartelle.</p>
     <p><b>Consigli:</b> non usare la navigazione privata; con le cartelle di carta tieni anche un tabellone stampato su cui segnare i numeri, è la copia di sicurezza; i temi che scrivi si salvano con «Esporta».</p>
   </details>
-
-  <section class="panel" id="joinPanel">
-    <h2>Entra nella stanza <span id="joinCode"></span></h2>
-    <input type="text" id="joinName" maxlength="20" placeholder="Il tuo nome" autocomplete="off">
-    <button class="primary" id="joinBtn">Entra</button>
-    <p class="hint" style="margin-top:10px">Scrivi il tuo nome o un nome di fantasia: lo vedrà solo chi estrae. <a href="privacy.html" style="color:var(--accent)">Privacy</a></p>
-    <p class="hint" style="margin-top:6px">Le tue cartelle e i numeri che segni restano su questo dispositivo: non usare la navigazione privata, o dovrai rientrare con nuove cartelle.</p>
-  </section>
 
   <section class="panel host-only kid-only" id="kidPanel">
     <h2>Per i bambini</h2>
@@ -438,6 +445,8 @@ details summary { cursor: pointer; font-weight: 600; }
       <button id="joinGo">Entra nella stanza</button>
     </div>
   </section>
+    </div>
+  </details>
 
     <section class="panel host-only" id="roomPanel">
     <h2>Multiplayer</h2>
@@ -1343,7 +1352,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-au';
+  const VERSION = '26.11.2026-av';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2174,7 +2183,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
         + '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>';
       $('wizStart').onclick = () => { W.step = 1; wizRender(); };
-      $('wizSkip').onclick = wizClose;
+      $('wizSkip').onclick = wizSalta;
       $('wizStart').focus({ preventScroll: true });
       return;
     }
@@ -2236,11 +2245,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       sel.onchange = () => { W.tema = sel.value; };
     }
     if ($('wizBack')) $('wizBack').onclick = () => { W.step--; wizRender(); };
-    if ($('wizSkip')) $('wizSkip').onclick = wizClose;
+    if ($('wizSkip')) $('wizSkip').onclick = wizSalta;
     if ($('wizNext')) $('wizNext').onclick = () => { W.step++; wizRender(); };
     if ($('wizGo')) $('wizGo').onclick = wizApply;
     const first = $('wizCard').querySelector('button.active, .primary'); if (first) first.focus({ preventScroll: true });
   }
+  // «Faccio da solo»: chiude la guida e mostra le impostazioni, per sceglierle a mano
+  function wizSalta() { wizClose(); $('setupBox').open = true; }
   function wizClose() { $('wizard').hidden = true; try { sessionStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
   function wizOpen(daSola) {
     W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
