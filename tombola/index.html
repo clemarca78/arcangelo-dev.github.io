@@ -207,7 +207,8 @@ body.lim #saveNote, body.lim #storeWarn { display: none !important; }
 #scanDlg video { width: 100%; max-height: 60vh; border-radius: 10px; background: #000; display: block; }
 #scanDlg .row { justify-content: space-between; }
 /* animazione dell'estrazione */
-#wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(11,17,32,.92); }
+#wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow: auto; background-color: var(--bg); background-image: radial-gradient(at 0% 0%, rgba(56,189,248,.15), transparent 50%), radial-gradient(at 100% 0%, rgba(168,85,247,.15), transparent 50%); }
+.wiz-card.ciao { background: none; border: 0; text-align: center; }
 #wizard[hidden] { display: none; }
 .wiz-card { width: min(100%, 560px); max-height: 94vh; overflow: auto; background: #121b31; border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; display: grid; gap: 14px; }
 .wiz-card h3 { font-size: 1.25rem; }
@@ -695,6 +696,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
+  const guidaVista = () => { try { return !!sessionStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } };
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
   const KEY = LIM_VIEW ? 'tombola-lim-' + ROOM_CODE : isPlayer ? 'tombola-player-' + ROOM_CODE : 'tombola-proto-v2';
   const $ = id => document.getElementById(id);
@@ -1341,7 +1343,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ap';
+  const VERSION = '26.11.2026-aq';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2135,7 +2137,6 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('scanDlg').addEventListener('cancel', stopScan);
 
   try { localStorage.setItem('tombola-prova', '1'); localStorage.removeItem('tombola-prova'); } catch (e) { $('storeWarn').hidden = false; }   // browser che non salva (es. navigazione privata)
-  const primaVisita = (() => { try { return !localStorage.getItem(KEY) && !localStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } })();
   load();
   registerCustom();
   fillThemeSel();
@@ -2165,6 +2166,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function wizRender() {
     const st = wizSteps[W.step], k = W.who === 'bambini';
+    $('wizCard').classList.toggle('ciao', st === 'ciao');
     if (st === 'ciao') {
       $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><div style="font-size:3.2rem">🎱</div><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
         + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
@@ -2216,13 +2218,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if ($('wizGo')) $('wizGo').onclick = wizApply;
     const first = $('wizCard').querySelector('button.active, .primary'); if (first) first.focus({ preventScroll: true });
   }
-  function wizClose() { $('wizard').hidden = true; try { localStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
+  function wizClose() { $('wizard').hidden = true; try { sessionStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
   function wizOpen(daSola) {
     W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
     wizDefaults(kids() ? 'bambini' : 'adulti');
     if (kids()) { W.play = state.play; W.src = state.source; }
     $('wizard').hidden = false; wizRender();
-    try { localStorage.setItem(WIZ_SEEN, '1'); } catch (e) {}
+    try { sessionStorage.setItem(WIZ_SEEN, '1'); } catch (e) {}
   }
   function wizApply() {
     const daRifare = state.drawn.length > 0;
@@ -2252,7 +2254,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     renderRoom();
     if (state.room) openRoom(state.room.code, 0);
     showRejoin();
-    if (primaVisita && !Q.get('v')) setTimeout(() => wizOpen(true), 500);   // prima visita: parte da sola la guida
+    if (!state.drawn.length && !guidaVista() && !Q.get('v')) wizOpen(true);   // senza una partita in corso: pagina iniziale con il solo «Giochiamo!»
   }
   // Link dal QR di una cartella (?v=CODICE) aperto sul dispositivo di chi estrae: controlla subito i premi
   if (!isPlayer && Q.get('v')) {
