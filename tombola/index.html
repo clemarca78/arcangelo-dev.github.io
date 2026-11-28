@@ -1343,7 +1343,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-at';
+  const VERSION = '26.11.2026-au';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2155,12 +2155,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // ---------- impostazione guidata (wizard) ----------
   // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
   const WIZ_SEEN = WIZ_SEEN_KEY;
-  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: false, tema: 'ginosa', stampa: 'si' };
-  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'tema', 'fine'];
+  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: 'no', tema: 'ginosa', stampa: 'si' };
+  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'lim', 'tema', 'fine'];
   function wizDefaults(who) {
     W.who = who; W.tema = who === 'bambini' ? 'ginosa-bambini' : 'ginosa';
     W.stampa = 'si';
-    if (who === 'bambini') { W.play = 'paper'; W.src = 'app'; W.lim = true; } else { W.play = 'screen'; W.src = 'app'; W.lim = false; }
+    W.lim = 'no'; W.src = 'app'; W.play = who === 'bambini' ? 'paper' : 'screen';
   }
   const wizTemaNome = k => k === 'napoletana' ? 'Smorfia napoletana' : k === 'auto' ? 'Un tema a sorpresa' : (TombolaTemi.name(k) || k);
   function wizOpt(group, val, title, sub, ideal) {
@@ -2192,7 +2192,6 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('play', 'devices', '📱 Ognuno col proprio telefono o tablet', 'Si entra con un codice o un QR e il gioco controlla i premi', 'Ideale per: gruppi con un dispositivo a testa o giochi a distanza')
         + wizOpt('play', 'mixed', '🔀 Un po\' su carta e un po\' su dispositivo', 'Chi ha un tablet entra nella stanza, gli altri hanno il foglio', '')
         + '</div>';
-      if (W.play !== 'devices') h += `<label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wizLim"${W.lim ? ' checked' : ''}> 📺 Mostra il tabellone grande per la LIM appena inizi</label>`;
     } else if (st === 'stampa') {
       h += '<h3>Vuoi stampare cartelle e tabellone?</h3><p>Le cartelle di carta si stampano da una pagina apposita, dove puoi stampare anche il tabellone per segnare i numeri usciti.</p><div class="seg">'
         + wizOpt('stampa', 'si', '🖨️ Sì, voglio stampare', 'Ti porto subito alla sezione «Cartelle di carta», con il tabellone già spuntato', 'Consigliato se non hai ancora le cartelle')
@@ -2203,6 +2202,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('src', 'app', '🎰 Li estrae l\'app', 'A caso, con la voce che li legge. Se giocate con la carta, l\'app controlla i premi quando qualcuno li chiama', 'Consigliato: veloce e senza errori')
         + wizOpt('src', 'urn', '🪣 Sacchetto o urna con i numeri veri', 'Estrai a mano e segni il numero sul tabellone dell\'app', 'Ideale per: l\'atmosfera tradizionale. Il controllo automatico dei premi non funziona')
         + '</div>';
+    } else if (st === 'lim') {
+      h += '<h3>Vuoi usare la LIM?</h3><p>La LIM, o un proiettore, mostra il tabellone grande: tutti vedono i numeri man mano che escono, anche da lontano.</p><div class="seg">'
+        + wizOpt('lim', 'si', '📺 Sì, uso la LIM o il proiettore', 'Apro il tabellone grande a schermo intero. Per tornare indietro si preme «Esci dalla vista LIM»', k ? 'Ideale per: la classe' : '')
+        + wizOpt('lim', 'no', '🙅 No, basta lo schermo di questo dispositivo', '')
+        + '</div>';
     } else if (st === 'tema') {
       h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
         + `<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`;
@@ -2211,8 +2215,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const cl = k ? (TombolaTemi.LEVELS.find(l => l.key === W.level) || {}).name : '';
       h += '<h3>Tutto pronto</h3><div class="wiz-sum">'
         + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
-        + `<div>🎲 <b>${nome}</b>${W.lim && W.play !== 'devices' ? ' · tabellone grande per la LIM' : ''}</div>`
+        + `<div>🎲 <b>${nome}</b></div>`
         + ((W.play === 'paper' || W.play === 'mixed') ? `<div>🖨️ ${W.stampa === 'si' ? 'Da stampare: <b>cartelle e tabellone</b>' : 'Cartelle già pronte'}</div>` : '')
+        + `<div>${W.lim === 'si' ? '📺 <b>Tabellone grande sulla LIM</b>' : '📺 Senza LIM'}</div>`
         + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
         + `<div>🗣️ Tema: <b>${wizTemaNome(W.tema)}</b></div>`
         + '</div><p>Poi premi «Estrai» per cominciare.</p>';
@@ -2230,7 +2235,6 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       sel.value = W.tema;
       sel.onchange = () => { W.tema = sel.value; };
     }
-    if ($('wizLim')) $('wizLim').onchange = () => { W.lim = $('wizLim').checked; };
     if ($('wizBack')) $('wizBack').onclick = () => { W.step--; wizRender(); };
     if ($('wizSkip')) $('wizSkip').onclick = wizClose;
     if ($('wizNext')) $('wizNext').onclick = () => { W.step++; wizRender(); };
@@ -2258,15 +2262,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     save(); render(); broadcast();
     if (state.play !== W.play) setPlay(W.play);
     state.stampaTab = (W.play === 'paper' || W.play === 'mixed') && W.stampa === 'si'; save();
-    if (W.lim && W.play !== 'devices') setLim(true);
+    if (state.stampaTab) $('printBtn').click();   // porta alla pagina di stampa (nuova scheda), con il tabellone già spuntato
+    if (W.lim === 'si') setLim(true);
     // Porta chi gioca dove si estraggono i numeri (con i dispositivi, prima dal codice della stanza da far leggere ai giocatori)
     setTimeout(() => {
       const mp = (W.play === 'devices' || W.play === 'mixed') ? $('roomPanel') : null;
-      const stampa = (W.play === 'paper' || W.play === 'mixed') && W.stampa === 'si' ? $('paperPanel') : null;
-      const dove = stampa && stampa.offsetParent ? stampa : mp && mp.offsetParent ? mp : $('ball').closest('.panel');
+      const dove = mp && mp.offsetParent ? mp : $('ball').closest('.panel');
       if (dove) dove.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      if (dove === stampa && stampa) { try { $('printBtn').focus({ preventScroll: true }); } catch (e) {} }
-      else if (!W.lim || W.play === 'devices') { try { $('drawBtn').focus({ preventScroll: true }); } catch (e) {} }
+      if (W.lim !== 'si') { try { $('drawBtn').focus({ preventScroll: true }); } catch (e) {} }
     }, 150);
   }
   $('wizBtn').onclick = () => wizOpen();
