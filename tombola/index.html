@@ -343,7 +343,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <button id="modeClassic">Classica</button>
       <button id="modeKids">🧒 Bambini</button>
       <button id="limBtn" title="Schermo grande per la LIM">📺 LIM</button>
-      <button id="wizBtn" title="Impostazione guidata: ti accompagna passo dopo passo">🧭 Guida</button>
+      <button id="wizBtn" title="Ti accompagna passo dopo passo a preparare il gioco">🎲 Giochiamo</button>
       <label class="only-kids" style="gap:6px;align-items:center;color:var(--muted);font-size:.9rem">Numeri fino a
         <select id="maxSel"><option value="20">20</option><option value="30">30</option><option value="60">60</option><option value="90">90</option></select>
       </label>
@@ -1341,7 +1341,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ao';
+  const VERSION = '26.11.2026-ap';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2155,7 +2155,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
   const WIZ_SEEN = WIZ_SEEN_KEY;
   const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: false };
-  const wizSteps = ['who', 'how', 'draw', 'fine'];
+  const wizSteps = ['ciao', 'who', 'how', 'draw', 'fine'];
   function wizDefaults(who) {
     W.who = who;
     if (who === 'bambini') { W.play = 'paper'; W.src = 'app'; W.lim = true; } else { W.play = 'screen'; W.src = 'app'; W.lim = false; }
@@ -2165,7 +2165,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function wizRender() {
     const st = wizSteps[W.step], k = W.who === 'bambini';
-    let h = '<div class="wiz-dots">' + wizSteps.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('') + '</div>';
+    if (st === 'ciao') {
+      $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><div style="font-size:3.2rem">🎱</div><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
+        + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
+        + '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>';
+      $('wizStart').onclick = () => { W.step = 1; wizRender(); };
+      $('wizSkip').onclick = wizClose;
+      $('wizStart').focus({ preventScroll: true });
+      return;
+    }
+    let h = '<div class="wiz-dots">' + wizSteps.slice(1).map((_, i) => `<i class="${i + 1 <= W.step ? 'on' : ''}"></i>`).join('') + '</div>';
     if (st === 'who') {
       h += '<h3>Per chi giochiamo?</h3><p>Rispondo a poche domande e preparo il gioco per te. Potrai cambiare tutto dopo.</p><div class="seg">'
         + wizOpt('who', 'adulti', '👨‍👩‍👧 Famiglia e amici', 'Adulti e ragazzi: a casa, a una festa o a distanza')
@@ -2195,7 +2204,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + `<div>🗣️ Tema: <b>${k ? 'Proverbi Ginosini (per bambini)' : 'Proverbi e modi di dire Ginosini'}</b>, letti da voci vere</div>`
         + '</div><p>Il tema si può cambiare dal menu «La pallina racconta». Poi premi «Estrai» per cominciare.</p>';
     }
-    h += '<div class="wiz-nav"><span>' + (W.step ? '<button type="button" id="wizBack">← Indietro</button>' : '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>') + '</span>'
+    h += '<div class="wiz-nav"><span>' + (W.step > 1 ? '<button type="button" id="wizBack">← Indietro</button>' : '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>') + '</span>'
       + (st === 'fine' ? '<button type="button" class="primary" id="wizGo">Inizia a giocare</button>' : '<button type="button" class="primary" id="wizNext">Avanti →</button>') + '</div>';
     $('wizCard').innerHTML = h;
     $('wizCard').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'who') wizDefaults(v); else W[g] = v; wizRender(); }; });
@@ -2208,8 +2217,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const first = $('wizCard').querySelector('button.active, .primary'); if (first) first.focus({ preventScroll: true });
   }
   function wizClose() { $('wizard').hidden = true; try { localStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
-  function wizOpen() {
-    W.step = 0; W.level = state.level || '1';
+  function wizOpen(daSola) {
+    W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
     wizDefaults(kids() ? 'bambini' : 'adulti');
     if (kids()) { W.play = state.play; W.src = state.source; }
     $('wizard').hidden = false; wizRender();
@@ -2231,7 +2240,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (W.lim && W.play !== 'devices') setLim(true);
     window.scrollTo(0, 0);
   }
-  $('wizBtn').onclick = wizOpen;
+  $('wizBtn').onclick = () => wizOpen();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wizard').hidden) wizClose(); });
   if (isPlayer) {
     log('In attesa dei numeri…');
@@ -2243,7 +2252,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     renderRoom();
     if (state.room) openRoom(state.room.code, 0);
     showRejoin();
-    if (primaVisita && !Q.get('v')) setTimeout(wizOpen, 500);   // prima visita: parte da sola la guida
+    if (primaVisita && !Q.get('v')) setTimeout(() => wizOpen(true), 500);   // prima visita: parte da sola la guida
   }
   // Link dal QR di una cartella (?v=CODICE) aperto sul dispositivo di chi estrae: controlla subito i premi
   if (!isPlayer && Q.get('v')) {
