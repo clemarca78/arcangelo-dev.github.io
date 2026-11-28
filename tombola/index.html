@@ -1343,7 +1343,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-aq';
+  const VERSION = '26.11.2026-ar';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2240,7 +2240,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     save(); render(); broadcast();
     if (state.play !== W.play) setPlay(W.play);
     if (W.lim && W.play !== 'devices') setLim(true);
-    window.scrollTo(0, 0);
+    // Porta chi gioca dove si estraggono i numeri (con i dispositivi, prima dal codice della stanza da far leggere ai giocatori)
+    setTimeout(() => {
+      const mp = (W.play === 'devices' || W.play === 'mixed') ? $('roomPanel') : null;
+      const dove = mp && mp.offsetParent ? mp : $('ball').closest('.panel');
+      if (dove) dove.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (!W.lim || W.play === 'devices') { try { $('drawBtn').focus({ preventScroll: true }); } catch (e) {} }
+    }, 150);
   }
   $('wizBtn').onclick = () => wizOpen();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wizard').hidden) wizClose(); });
