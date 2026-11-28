@@ -117,6 +117,8 @@ button.sec { background: #e2e8f0; color: #1e293b; }
     .forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; $('theme').appendChild(o); });
   if ([...$('theme').options].some(o => o.value === Q.get('theme'))) $('theme').value = Q.get('theme');
   $('first').value = +Q.get('serie') || TombolaCards.randomSerie();
+  if (Q.get('board') === '1') $('board').checked = true;     // dalla guida del gioco: tabellone già spuntato
+  if (Q.get('tokens') === '1') $('tokens').checked = true;   // con il sacchetto: anche i cartellini da ritagliare
 
   // Frase facoltativa su ogni cartella, presa dai temi delle estrazioni (anche dai «miei temi» salvati in questo browser).
   try {
