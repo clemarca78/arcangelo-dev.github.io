@@ -207,6 +207,18 @@ body.lim #saveNote, body.lim #storeWarn { display: none !important; }
 #scanDlg video { width: 100%; max-height: 60vh; border-radius: 10px; background: #000; display: block; }
 #scanDlg .row { justify-content: space-between; }
 /* animazione dell'estrazione */
+#wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(11,17,32,.92); }
+#wizard[hidden] { display: none; }
+.wiz-card { width: min(100%, 560px); max-height: 94vh; overflow: auto; background: #121b31; border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; display: grid; gap: 14px; }
+.wiz-card h3 { font-size: 1.25rem; }
+.wiz-card p { color: var(--muted); font-size: .92rem; line-height: 1.4; }
+.wiz-dots { display: flex; gap: 6px; justify-content: center; }
+.wiz-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.wiz-dots i.on { background: var(--accent); }
+.wiz-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.wiz-skip { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .85rem; padding: 6px; }
+.wiz-card .seg { grid-template-columns: minmax(0, 1fr); }
+.wiz-sum { display: grid; gap: 6px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: .95rem; }
 #drawAnim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(11,17,32,.86); cursor: pointer; }
 #drawAnim[hidden] { display: none; }
 #drawAnim .stage { position: relative; width: min(94vw, 560px); height: min(84vh, 520px); overflow: hidden; }
@@ -320,6 +332,7 @@ details summary { cursor: pointer; font-weight: 600; }
     <div class="da-skip">Tocca per saltare</div>
   </div>
 </div>
+<div id="wizard" role="dialog" aria-modal="true" aria-label="Impostazione guidata" hidden><div class="wiz-card" id="wizCard"></div></div>
 <button id="limExit" class="host-only">✕ Esci dalla vista LIM</button>
 <button id="limAudio">🔇 Attiva audio</button>
 <main>
@@ -330,6 +343,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <button id="modeClassic">Classica</button>
       <button id="modeKids">🧒 Bambini</button>
       <button id="limBtn" title="Schermo grande per la LIM">📺 LIM</button>
+      <button id="wizBtn" title="Impostazione guidata: ti accompagna passo dopo passo">🧭 Guida</button>
       <label class="only-kids" style="gap:6px;align-items:center;color:var(--muted);font-size:.9rem">Numeri fino a
         <select id="maxSel"><option value="20">20</option><option value="30">30</option><option value="60">60</option><option value="90">90</option></select>
       </label>
@@ -680,6 +694,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const Q = new URLSearchParams(location.search);
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
+  const WIZ_SEEN_KEY = 'tombola-wizard-seen';
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
   const KEY = LIM_VIEW ? 'tombola-lim-' + ROOM_CODE : isPlayer ? 'tombola-player-' + ROOM_CODE : 'tombola-proto-v2';
   const $ = id => document.getElementById(id);
@@ -1326,7 +1341,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-an';
+  const VERSION = '26.11.2026-ao';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2120,6 +2135,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('scanDlg').addEventListener('cancel', stopScan);
 
   try { localStorage.setItem('tombola-prova', '1'); localStorage.removeItem('tombola-prova'); } catch (e) { $('storeWarn').hidden = false; }   // browser che non salva (es. navigazione privata)
+  const primaVisita = (() => { try { return !localStorage.getItem(KEY) && !localStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } })();
   load();
   registerCustom();
   fillThemeSel();
@@ -2134,6 +2150,89 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!kids() && state.adultMode !== 'napoletana' && !state.aTheme) newAdultTheme();
     delete state.paper;
   }
+
+  // ---------- impostazione guidata (wizard) ----------
+  // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
+  const WIZ_SEEN = WIZ_SEEN_KEY;
+  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: false };
+  const wizSteps = ['who', 'how', 'draw', 'fine'];
+  function wizDefaults(who) {
+    W.who = who;
+    if (who === 'bambini') { W.play = 'paper'; W.src = 'app'; W.lim = true; } else { W.play = 'screen'; W.src = 'app'; W.lim = false; }
+  }
+  function wizOpt(group, val, title, sub, ideal) {
+    return `<button type="button" data-g="${group}" data-v="${val}" class="${String(W[group]) === String(val) ? 'active' : ''}"><b>${title}</b><small>${sub}</small>${ideal ? `<small class="ideal">${ideal}</small>` : ''}</button>`;
+  }
+  function wizRender() {
+    const st = wizSteps[W.step], k = W.who === 'bambini';
+    let h = '<div class="wiz-dots">' + wizSteps.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('') + '</div>';
+    if (st === 'who') {
+      h += '<h3>Per chi giochiamo?</h3><p>Rispondo a poche domande e preparo il gioco per te. Potrai cambiare tutto dopo.</p><div class="seg">'
+        + wizOpt('who', 'adulti', '👨‍👩‍👧 Famiglia e amici', 'Adulti e ragazzi: a casa, a una festa o a distanza')
+        + wizOpt('who', 'bambini', '🧒 Bambini', 'A scuola o a una festa, con le frasi e i numeri adatti alla classe')
+        + '</div>';
+      if (k) h += '<label class="hint">Che classe? <select id="wizLevel">' + TombolaTemi.LEVELS.map(l => `<option value="${l.key}"${l.key === W.level ? ' selected' : ''}>${l.name}</option>`).join('') + '</select></label>';
+    } else if (st === 'how') {
+      h += '<h3>Come giocate?</h3><div class="seg">'
+        + wizOpt('play', 'screen', '💻 Un solo schermo', 'Computer, tablet o LIM: le cartelle sono sullo schermo', k ? 'Ideale per: la classe con la LIM' : 'Ideale per: una persona sola o la famiglia davanti a uno schermo')
+        + wizOpt('play', 'paper', '📄 Cartelle di carta', 'Stampi le cartelle: ognuno segna i numeri a mano' + (k ? ' o con dei segnaposto' : ''), 'Ideale per: tanti giocatori senza dispositivi')
+        + wizOpt('play', 'devices', '📱 Ognuno col proprio telefono o tablet', 'Si entra con un codice o un QR e il gioco controlla i premi', 'Ideale per: gruppi con un dispositivo a testa o giochi a distanza')
+        + wizOpt('play', 'mixed', '🔀 Un po\' su carta e un po\' su dispositivo', 'Chi ha un tablet entra nella stanza, gli altri hanno il foglio', '')
+        + '</div>';
+      if (W.play !== 'devices') h += `<label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wizLim"${W.lim ? ' checked' : ''}> 📺 Mostra il tabellone grande per la LIM appena inizi</label>`;
+    } else if (st === 'draw') {
+      h += '<h3>Come estraete i numeri?</h3><div class="seg">'
+        + wizOpt('src', 'app', '🎰 Li estrae l\'app', 'A caso, con la voce che li legge. Se giocate con la carta, l\'app controlla i premi quando qualcuno li chiama', 'Consigliato: veloce e senza errori')
+        + wizOpt('src', 'urn', '🪣 Sacchetto o urna con i numeri veri', 'Estrai a mano e segni il numero sul tabellone dell\'app', 'Ideale per: l\'atmosfera tradizionale. Il controllo automatico dei premi non funziona')
+        + '</div>';
+    } else {
+      const nome = { screen: 'Un solo schermo', paper: 'Cartelle di carta', devices: 'Ogni giocatore col proprio dispositivo', mixed: 'Carta e dispositivi' }[W.play];
+      const cl = k ? (TombolaTemi.LEVELS.find(l => l.key === W.level) || {}).name : '';
+      h += '<h3>Tutto pronto</h3><div class="wiz-sum">'
+        + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
+        + `<div>🎲 <b>${nome}</b>${W.lim && W.play !== 'devices' ? ' · tabellone grande per la LIM' : ''}</div>`
+        + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
+        + `<div>🗣️ Tema: <b>${k ? 'Proverbi Ginosini (per bambini)' : 'Proverbi e modi di dire Ginosini'}</b>, letti da voci vere</div>`
+        + '</div><p>Il tema si può cambiare dal menu «La pallina racconta». Poi premi «Estrai» per cominciare.</p>';
+    }
+    h += '<div class="wiz-nav"><span>' + (W.step ? '<button type="button" id="wizBack">← Indietro</button>' : '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>') + '</span>'
+      + (st === 'fine' ? '<button type="button" class="primary" id="wizGo">Inizia a giocare</button>' : '<button type="button" class="primary" id="wizNext">Avanti →</button>') + '</div>';
+    $('wizCard').innerHTML = h;
+    $('wizCard').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'who') wizDefaults(v); else W[g] = v; wizRender(); }; });
+    if ($('wizLevel')) $('wizLevel').onchange = () => { W.level = $('wizLevel').value; };
+    if ($('wizLim')) $('wizLim').onchange = () => { W.lim = $('wizLim').checked; };
+    if ($('wizBack')) $('wizBack').onclick = () => { W.step--; wizRender(); };
+    if ($('wizSkip')) $('wizSkip').onclick = wizClose;
+    if ($('wizNext')) $('wizNext').onclick = () => { W.step++; wizRender(); };
+    if ($('wizGo')) $('wizGo').onclick = wizApply;
+    const first = $('wizCard').querySelector('button.active, .primary'); if (first) first.focus({ preventScroll: true });
+  }
+  function wizClose() { $('wizard').hidden = true; try { localStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
+  function wizOpen() {
+    W.step = 0; W.level = state.level || '1';
+    wizDefaults(kids() ? 'bambini' : 'adulti');
+    if (kids()) { W.play = state.play; W.src = state.source; }
+    $('wizard').hidden = false; wizRender();
+    try { localStorage.setItem(WIZ_SEEN, '1'); } catch (e) {}
+  }
+  function wizApply() {
+    const daRifare = state.drawn.length > 0;
+    if (daRifare && !confirm('L\'impostazione guidata inizia una nuova partita. Continuare?')) return;
+    wizClose();
+    const k = W.who === 'bambini';
+    if (daRifare) reset();
+    if (k !== kids()) setMode(k ? 'kids' : 'classic');
+    if (k && state.level !== W.level) { $('levelSel').value = W.level; $('levelSel').onchange(); }
+    if (state.source !== W.src) setSource(W.src);
+    state.adultMode = 'ginosa'; state.aTheme = ''; state.themeMode = 'ginosa-bambini'; state.sTheme = '';
+    if (k) newKidTheme(); else newAdultTheme();
+    save(); render(); broadcast();
+    if (state.play !== W.play) setPlay(W.play);
+    if (W.lim && W.play !== 'devices') setLim(true);
+    window.scrollTo(0, 0);
+  }
+  $('wizBtn').onclick = wizOpen;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wizard').hidden) wizClose(); });
   if (isPlayer) {
     log('In attesa dei numeri…');
     startPlayer();
@@ -2144,6 +2243,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     renderRoom();
     if (state.room) openRoom(state.room.code, 0);
     showRejoin();
+    if (primaVisita && !Q.get('v')) setTimeout(wizOpen, 500);   // prima visita: parte da sola la guida
   }
   // Link dal QR di una cartella (?v=CODICE) aperto sul dispositivo di chi estrae: controlla subito i premi
   if (!isPlayer && Q.get('v')) {
