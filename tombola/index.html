@@ -1343,7 +1343,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ar';
+  const VERSION = '26.11.2026-as';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2155,12 +2155,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // ---------- impostazione guidata (wizard) ----------
   // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
   const WIZ_SEEN = WIZ_SEEN_KEY;
-  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: false };
-  const wizSteps = ['ciao', 'who', 'how', 'draw', 'fine'];
+  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: false, tema: 'ginosa' };
+  const wizSteps = ['ciao', 'who', 'how', 'draw', 'tema', 'fine'];
   function wizDefaults(who) {
-    W.who = who;
+    W.who = who; W.tema = who === 'bambini' ? 'ginosa-bambini' : 'ginosa';
     if (who === 'bambini') { W.play = 'paper'; W.src = 'app'; W.lim = true; } else { W.play = 'screen'; W.src = 'app'; W.lim = false; }
   }
+  const wizTemaNome = k => k === 'napoletana' ? 'Smorfia napoletana' : k === 'auto' ? 'Un tema a sorpresa' : (TombolaTemi.name(k) || k);
   function wizOpt(group, val, title, sub, ideal) {
     return `<button type="button" data-g="${group}" data-v="${val}" class="${String(W[group]) === String(val) ? 'active' : ''}"><b>${title}</b><small>${sub}</small>${ideal ? `<small class="ideal">${ideal}</small>` : ''}</button>`;
   }
@@ -2196,6 +2197,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('src', 'app', '🎰 Li estrae l\'app', 'A caso, con la voce che li legge. Se giocate con la carta, l\'app controlla i premi quando qualcuno li chiama', 'Consigliato: veloce e senza errori')
         + wizOpt('src', 'urn', '🪣 Sacchetto o urna con i numeri veri', 'Estrai a mano e segni il numero sul tabellone dell\'app', 'Ideale per: l\'atmosfera tradizionale. Il controllo automatico dei premi non funziona')
         + '</div>';
+    } else if (st === 'tema') {
+      h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
+        + `<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`;
     } else {
       const nome = { screen: 'Un solo schermo', paper: 'Cartelle di carta', devices: 'Ogni giocatore col proprio dispositivo', mixed: 'Carta e dispositivi' }[W.play];
       const cl = k ? (TombolaTemi.LEVELS.find(l => l.key === W.level) || {}).name : '';
@@ -2203,14 +2207,22 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
         + `<div>🎲 <b>${nome}</b>${W.lim && W.play !== 'devices' ? ' · tabellone grande per la LIM' : ''}</div>`
         + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
-        + `<div>🗣️ Tema: <b>${k ? 'Proverbi Ginosini (per bambini)' : 'Proverbi e modi di dire Ginosini'}</b>, letti da voci vere</div>`
-        + '</div><p>Il tema si può cambiare dal menu «La pallina racconta». Poi premi «Estrai» per cominciare.</p>';
+        + `<div>🗣️ Tema: <b>${wizTemaNome(W.tema)}</b></div>`
+        + '</div><p>Poi premi «Estrai» per cominciare.</p>';
     }
     h += '<div class="wiz-nav"><span>' + (W.step > 1 ? '<button type="button" id="wizBack">← Indietro</button>' : '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>') + '</span>'
       + (st === 'fine' ? '<button type="button" class="primary" id="wizGo">Inizia a giocare</button>' : '<button type="button" class="primary" id="wizNext">Avanti →</button>') + '</div>';
     $('wizCard').innerHTML = h;
     $('wizCard').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'who') wizDefaults(v); else W[g] = v; wizRender(); }; });
     if ($('wizLevel')) $('wizLevel').onchange = () => { W.level = $('wizLevel').value; };
+    if ($('wizTema')) {
+      const sel = $('wizTema');
+      if (k) fillGrouped(sel, [['auto', '🎲 Casuale a ogni partita']], TombolaTemi.themesFor(W.level));
+      else fillGrouped(sel, [['napoletana', '🎭 Smorfia napoletana'], ['auto', '🎲 Un tema a sorpresa (cambia a ogni partita)']], TombolaTemi.themesFor('adulti'));
+      if (![...sel.options].some(o => o.value === W.tema)) W.tema = k ? 'ginosa-bambini' : 'ginosa';
+      sel.value = W.tema;
+      sel.onchange = () => { W.tema = sel.value; };
+    }
     if ($('wizLim')) $('wizLim').onchange = () => { W.lim = $('wizLim').checked; };
     if ($('wizBack')) $('wizBack').onclick = () => { W.step--; wizRender(); };
     if ($('wizSkip')) $('wizSkip').onclick = wizClose;
@@ -2235,8 +2247,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (k !== kids()) setMode(k ? 'kids' : 'classic');
     if (k && state.level !== W.level) { $('levelSel').value = W.level; $('levelSel').onchange(); }
     if (state.source !== W.src) setSource(W.src);
-    state.adultMode = 'ginosa'; state.aTheme = ''; state.themeMode = 'ginosa-bambini'; state.sTheme = '';
-    if (k) newKidTheme(); else newAdultTheme();
+    if (k) { state.themeMode = W.tema; newKidTheme(); } else { state.adultMode = W.tema; newAdultTheme(); }
     save(); render(); broadcast();
     if (state.play !== W.play) setPlay(W.play);
     if (W.lim && W.play !== 'devices') setLim(true);
