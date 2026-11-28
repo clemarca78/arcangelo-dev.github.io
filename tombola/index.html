@@ -913,7 +913,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // Proverbi ginosini letti da una voce vera: i file audio sono in audio/ginosa/NNN.mp3 (NNN = numero del proverbio nell'elenco).
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
-  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 36, 38, 39, 40, 61, 62, 63, 64, 65, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]);
   const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3';
   let voiceAudio = null;
   function say(n) {
@@ -1307,7 +1307,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ad';
+  const VERSION = '26.11.2026-ae';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
