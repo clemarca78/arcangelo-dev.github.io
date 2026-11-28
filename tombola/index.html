@@ -226,6 +226,10 @@ body.lim #saveNote, body.lim #storeWarn, body.lim #setupBox { display: none !imp
 .wiz-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .wiz-skip { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .85rem; padding: 6px; }
 .wiz-card .seg { grid-template-columns: minmax(0, 1fr); }
+.wiz-box { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 6px; font-size: .92rem; line-height: 1.45; }
+.wiz-box p { margin: 0; }
+.wiz-steps { margin: 4px 0 0 20px; display: grid; gap: 8px; color: var(--muted); }
+.wiz-steps b, .wiz-box p b { color: var(--text); }
 .wiz-sum { display: grid; gap: 6px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: .95rem; }
 #drawAnim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(11,17,32,.86); cursor: pointer; }
 #drawAnim[hidden] { display: none; }
@@ -1356,7 +1360,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-aw';
+  const VERSION = '26.11.2026-ax';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1529,6 +1533,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const link = el('input'); link.type = 'text'; link.readOnly = true; link.value = roomLink(); link.style.width = '100%'; link.style.marginTop = '8px';
     link.onfocus = () => link.select();
     right.append(link);
+    right.append(el('div', 'hint', '👉 Per far entrare un giocatore: deve inquadrare il QR con la fotocamera, oppure aprire il gioco, scrivere il codice nel riquadro «Sei un giocatore?» e premere «Entra nella stanza». Vale anche per chi arriva dopo.'));
     const vcount = Object.keys(conns).filter(k => k.startsWith('v:')).length;
     const lr = el('div', 'row');
     const lb = el('button', null, '📺 Apri schermo LIM'); lb.onclick = () => window.open(roomLink() + '&lim=1', '_blank');
@@ -2168,11 +2173,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // ---------- impostazione guidata (wizard) ----------
   // Accompagna chi apre il gioco per la prima volta: per chi, come si gioca, come si estrae. Usa le stesse funzioni dei comandi normali.
   const WIZ_SEEN = WIZ_SEEN_KEY;
-  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: 'no', tema: 'ginosa', stampa: 'si' };
-  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'lim', 'tema', 'fine'];
+  const W = { step: 0, who: 'adulti', level: '1', play: 'screen', src: 'app', lim: 'no', tema: 'ginosa', stampa: 'si', io: 'no' };
+  const wizList = () => ['ciao', 'who', 'how', ...(W.play === 'devices' || W.play === 'mixed' ? ['stanza'] : []), ...(W.play === 'paper' || W.play === 'mixed' ? ['stampa'] : []), 'draw', 'lim', 'tema', 'fine'];
   function wizDefaults(who) {
     W.who = who; W.tema = who === 'bambini' ? 'ginosa-bambini' : 'ginosa';
-    W.stampa = 'si';
+    W.stampa = 'si'; W.io = 'no';
     W.lim = 'no'; W.src = 'app'; W.play = who === 'bambini' ? 'paper' : 'screen';
   }
   const wizTemaNome = k => k === 'napoletana' ? 'Smorfia napoletana' : k === 'auto' ? 'Un tema a sorpresa' : (TombolaTemi.name(k) || k);
@@ -2205,6 +2210,19 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('play', 'devices', '📱 Ognuno col proprio telefono o tablet', 'Si entra con un codice o un QR e il gioco controlla i premi', 'Ideale per: gruppi con un dispositivo a testa o giochi a distanza')
         + wizOpt('play', 'mixed', '🔀 Un po\' su carta e un po\' su dispositivo', 'Chi ha un tablet entra nella stanza, gli altri hanno il foglio', '')
         + '</div>';
+    } else if (st === 'stanza') {
+      h += '<h3>Giocate con più dispositivi</h3>'
+        + '<div class="wiz-box"><b>👤 Chi estrae i numeri?</b><p>Li estrai <b>tu</b>, da questo dispositivo: tu sei il <b>conduttore</b>. Premi «Estrai» (o «Auto») e ogni numero compare da solo sui dispositivi di tutti. Gli altri non devono premere niente: guardano e segnano la loro cartella.</p></div>'
+        + '<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">'
+        + '<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>'
+        + '<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>'
+        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante «Copia link».</li>'
+        + '<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>'
+        + '<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>'
+        + '<b>Giochi anche tu?</b><div class="seg">'
+        + wizOpt('io', 'si', '🙋 Sì, gioco anch\'io', 'Le mie cartelle compaiono sotto il tabellone')
+        + wizOpt('io', 'no', '🎙️ No, faccio solo il conduttore', 'Estraggo i numeri e controllo i premi')
+        + '</div>';
     } else if (st === 'stampa') {
       h += '<h3>Vuoi stampare cartelle e tabellone?</h3><p>Le cartelle di carta si stampano da una pagina apposita, dove puoi stampare anche il tabellone per segnare i numeri usciti.</p><div class="seg">'
         + wizOpt('stampa', 'si', '🖨️ Sì, voglio stampare', 'Ti porto subito alla sezione «Cartelle di carta», con il tabellone già spuntato', 'Consigliato se non hai ancora le cartelle')
@@ -2229,6 +2247,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       h += '<h3>Tutto pronto</h3><div class="wiz-sum">'
         + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
         + `<div>🎲 <b>${nome}</b></div>`
+        + ((W.play === 'devices' || W.play === 'mixed') ? `<div>🙋 ${W.io === 'si' ? 'Giochi anche tu' : 'Tu fai il conduttore'}: estrai i numeri e fai entrare gli altri con il QR o il codice</div>` : '')
         + ((W.play === 'paper' || W.play === 'mixed') ? `<div>🖨️ ${W.stampa === 'si' ? 'Da stampare: <b>cartelle e tabellone</b>' : 'Cartelle già pronte'}</div>` : '')
         + `<div>${W.lim === 'si' ? '📺 <b>Tabellone grande sulla LIM</b>' : '📺 Senza LIM'}</div>`
         + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
@@ -2276,6 +2295,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (k) { state.themeMode = W.tema; newKidTheme(); } else { state.adultMode = W.tema; newAdultTheme(); }
     save(); render(); broadcast();
     if (state.play !== W.play) setPlay(W.play);
+    if (W.play === 'devices' || W.play === 'mixed') state.hostPlays = W.io === 'si';
     state.stampaTab = (W.play === 'paper' || W.play === 'mixed') && W.stampa === 'si'; save();
     if (state.stampaTab) $('printBtn').click();   // porta alla pagina di stampa (nuova scheda), con il tabellone già spuntato
     if (W.lim === 'si') setLim(true);
