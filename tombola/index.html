@@ -56,6 +56,7 @@ header { display: flex; justify-content: space-between; align-items: center; fle
 .info .smorf { font-size: 1.05rem; }
 .info .smorf b { font-size: 1.6rem; margin-right: 6px; vertical-align: middle; }
 .info .smorf i { color: var(--muted); font-style: normal; }
+.info .voce { margin-top: 6px; font-size: .85rem; color: var(--muted); }
 
 .btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 button {
@@ -913,9 +914,10 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // Proverbi ginosini letti da una voce vera: i file audio sono in audio/ginosa/NNN.mp3 (NNN = numero del proverbio nell'elenco).
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
-  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 36, 38, 39, 40, 61, 62, 63, 64, 65, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]);
+  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 38, 39, 40, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]);
   // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
-  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Vincenzo Moro", 36, 40], ["Francesco Di Croce", 61, 65], ["Amelia Clemente", 101, 110]];
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Francesca Bruno", 16, 20], ["Vincenzo Moro", 36, 40], ["Francesco Di Croce", 61, 65], ["Giuseppe Zicari", 66, 70], ["Donatella Ardito", 71, 75], ["Amelia Clemente", 101, 110]];
+  const lettoreDi = id => { const l = LETTORI_GINOSA.find(x => id >= x[1] && id <= x[2]); return AUDIO_GINOSA.has(id) && l ? l[0] : ''; };
   function creditoTema(k) {
     const base = k ? TombolaTemi.credit(k) : '';
     if (!base || (k !== 'ginosa' && k !== 'ginosa-bambini')) return base;
@@ -1065,6 +1067,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     }
     if ($('smorfia').checked) {
       h += `<div class="smorf"><b>${esc(e.e)}</b>${e.d ? esc(e.d) + ' <i>— ' + esc(e.it) + '</i>' : esc(e.it)}</div>`;
+      const lettore = e.id ? lettoreDi(e.id) : '';
+      if (lettore) h += `<div class="voce">🎙️ Voce di ${esc(lettore)}</div>`;
     }
     el.innerHTML = h;
   }
@@ -1316,7 +1320,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-af';
+  const VERSION = '26.11.2026-ah';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
