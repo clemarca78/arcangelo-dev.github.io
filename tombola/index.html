@@ -7,6 +7,7 @@
 <meta name="author" content="Arcangelo Clemente">
 <meta name="description" content="Tombola per la scuola e per la famiglia, di Arcangelo Clemente: smorfia, modalità bambini, multiplayer e cartelle stampabili.">
 <meta name="theme-color" content="#0b1120">
+<script>try { var t = localStorage.getItem("tombola-testo"); if (t) document.documentElement.setAttribute("data-testo", t); } catch (e) {}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -74,6 +75,12 @@ button {
   background: var(--glass); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
 }
 button:hover { border-color: var(--accent); }
+/* accessibilità: focus ben visibile, bersagli da toccare abbastanza grandi, testo regolabile */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { button, select { min-height: 44px; } .aiuto { min-width: 32px; min-height: 32px; } }
+html[data-testo="1"] { font-size: 112.5%; }
+html[data-testo="2"] { font-size: 125%; }
+#testoBtn { padding: 6px 10px; font-size: .95rem; min-height: 0; }
 button.primary { background: linear-gradient(135deg, var(--accent), var(--purple)); border: 0; font-size: 1.1rem; padding: 12px 26px; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 select { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
@@ -148,14 +155,14 @@ body:not(.player) .prize.locked:not(.won)::after { content: '🔒 prima ' attr(d
 .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
 .grid div { aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-weight: 700; font-size: .95rem; background: rgba(0,0,0,.05); }
 .grid div.blank { background: rgba(30,27,75,.18); }
-.grid div.hit { background: var(--pink); color: #fff; }
+.grid div.hit { background: #be185d; color: #fff; }
 
 /* modalità bambini */
 .kids .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .kids .grid.dense { gap: 5px; }
 .kids .grid.dense div { font-size: 1.45rem; border-radius: 10px; border-width: 2px; }
 .kids .grid div { font-size: 2rem; border-radius: 14px; background: #fff; border: 3px solid #fbbf24; cursor: pointer; user-select: none; }
-.kids .grid div.hit { background: var(--pink); border-color: #be185d; }
+.kids .grid div.hit { background: #be185d; border-color: #9d174d; }
 .kids .card { background: linear-gradient(160deg, #fde68a, #fbcfe8); border-radius: 18px; }
 .kids .card h3 { font-size: 1.25rem; }
 .kids .cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -363,7 +370,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
 <div id="aiutoSheet" role="dialog" aria-modal="true" hidden><div class="aiuto-box"><b id="aiutoTit"></b><p id="aiutoTxt"></p><button type="button" class="primary" id="aiutoOk">Ho capito</button></div></div>
 <div id="festa" aria-hidden="true"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <dialog id="scanDlg">
   <video id="scanVideo" playsinline muted></video>
   <p class="hint" id="scanMsg" style="margin:10px 0 0">Inquadra il QR code stampato sulla cartella.</p>
@@ -412,7 +419,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <select id="colsSel"><option value="3">3 (ambo, terno)</option><option value="4">4 (fino a quaterna)</option><option value="5">5 (fino a cinquina)</option></select>
       </label>
     </div>
-    <div class="counter"><span id="netStatus"></span> <span id="counter"></span></div>
+    <div class="counter"><span id="netStatus"></span> <span id="counter"></span> <button type="button" id="testoBtn" aria-label="Cambia la dimensione del testo" title="Ingrandisci il testo">A+</button></div>
   </header>
 
   <div class="warn" id="storeWarn" hidden>⚠️ Questo browser non permette di salvare i dati (forse stai usando la navigazione privata, oppure i dati del sito sono bloccati o la memoria è piena). La partita non verrà ricordata: se ricarichi o chiudi la pagina andrà persa.</div>
@@ -529,8 +536,8 @@ details summary { cursor: pointer; font-weight: 600; }
   <section class="top needs-join">
     <div class="panel draw">
       <h2>Estrazione</h2>
-      <div class="ball empty" id="ball">–</div>
-      <div class="info" id="info"></div>
+      <div class="ball empty" id="ball" role="status" aria-live="polite" aria-label="Ultimo numero estratto">–</div>
+      <div class="info" id="info" aria-live="polite"></div>
       <details class="themecredit-box" id="themeCreditBox" hidden><summary>ℹ️ Crediti e voci</summary><div class="themecredit" id="themeCredit"></div></details>
       <div id="urnBox" class="host-only">
         <div class="row" style="justify-content:center;margin-top:0">
@@ -545,6 +552,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <div class="btns">
         <button class="primary host-only" id="drawBtn">Estrai</button>
         <button class="host-only" id="autoBtn">▶ Auto</button>
+        <button id="rileggiBtn" title="Riascolta l'ultimo numero con la sua frase">🔁 Rileggi</button>
         <button class="host-only" id="resetBtn">Nuova partita</button>
       </div>
       <div class="opts">
@@ -1265,6 +1273,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     $('counter').textContent = `Estratti: ${state.drawn.length} / ${state.max}`;
     const fine = finita();
     $('drawBtn').disabled = $('autoBtn').disabled = state.drawn.length >= state.max || fine;
+    $('rileggiBtn').disabled = !state.drawn.length;
     aggiornaFisso();
     $('urnNum').disabled = $('urnAdd').disabled = fine;
     $('fine').hidden = !fine; $('fine').textContent = fine ? finePerche() : '';
@@ -1458,7 +1467,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bi';
+  const VERSION = '26.11.2026-bj';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1783,6 +1792,19 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('aiutoSheet').hidden) chiudiAiuto(); });
   const aiutoBtn = (k, cls) => { const b = el('button', 'aiuto' + (cls ? ' ' + cls : ''), '?'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', 'Spiegazione: ' + AIUTI[k][0]); return b; };
 
+  // «Rileggi»: riascolta l'ultimo numero con il proverbio (anche con la voce vera) senza estrarne un altro.
+  $('rileggiBtn').onclick = () => {
+    const n = state.drawn[state.drawn.length - 1]; if (!n) return;
+    if (!$('speak').checked) { if (isPlayer) { $('speak').checked = true; } else { toast('Attiva «Voce» per riascoltare'); return; } }
+    say(n);
+  };
+  // «A+»: dimensione del testo in tre misure, ricordata dal dispositivo.
+  $('testoBtn').onclick = () => {
+    const r = document.documentElement, v = (+(r.getAttribute('data-testo') || 0) + 1) % 3;
+    if (v) r.setAttribute('data-testo', v); else r.removeAttribute('data-testo');
+    try { localStorage.setItem('tombola-testo', v || ''); } catch (e) {}
+    toast('Testo ' + ['normale', 'grande', 'molto grande'][v]);
+  };
   // ---------- uso senza internet e installazione ----------
   // Il gioco e gli audio dei proverbi si salvano nel dispositivo: dopo la prima apertura funziona anche senza rete (per le stanze con più dispositivi serve comunque internet).
   function aggiornaOffline() {
