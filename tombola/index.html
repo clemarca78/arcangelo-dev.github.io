@@ -293,6 +293,14 @@ input[type=text] { font: inherit; background: var(--bg); color: var(--text); bor
 .verdict .no { color: var(--muted); }
 .err { color: var(--pink); font-size: .9rem; margin-top: 8px; }
 
+#festa { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+#festa i { position: absolute; top: -14px; width: 10px; height: 16px; border-radius: 2px; opacity: .95; animation: festaCade linear forwards; }
+@keyframes festaCade { to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(var(--rot, 540deg)); opacity: .9; } }
+#festa .festa-box { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0) scale(.6); background: rgba(11,17,32,.92); border: 2px solid var(--gold); border-radius: 20px; padding: 18px 26px; text-align: center; max-width: min(92vw, 520px); font-size: 1.25rem; font-weight: 700; color: var(--text); animation: festaBox 3.2s ease forwards; box-shadow: 0 10px 40px rgba(251,191,36,.35); }
+#festa .festa-box .em { font-size: 3rem; line-height: 1.1; }
+#festa .festa-box.grande { font-size: 1.6rem; border-color: var(--pink); box-shadow: 0 10px 50px rgba(236,72,153,.5); }
+@keyframes festaBox { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1.05); opacity: 1; } 20% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { transform: translate(-50%, -20px) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #festa i { display: none; } }
 #toast {
   position: fixed; left: 50%; top: 24px; transform: translate(-50%, -150%); z-index: 10;
   background: var(--gold); color: #1e1b4b; font-weight: 800; font-size: 1.4rem;
@@ -314,6 +322,7 @@ details summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="festa" aria-hidden="true"></div>
 <div id="toast"></div>
 <dialog id="scanDlg">
   <video id="scanVideo" playsinline muted></video>
@@ -1083,11 +1092,49 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   let toastT;
   function toast(t) {
+    if (/^🎉/.test(t)) return;   // i premi li annuncia già la festa (riquadro e coriandoli)
     const el = $('toast'); el.textContent = t; el.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200);
   }
   const logLines = [];
+  // Festa per i premi: coriandoli, un riquadro con il premio, un breve suono (se la voce è attiva) e una vibrazione.
+  let festaCtx = null, festaT = null;
+  function celebra(testo) {
+    try {
+      const grande = /tombola/i.test(testo);
+      const box = $('festa'); box.innerHTML = '';
+      const n = (grande ? 110 : 55) * (kids() ? 1.3 : 1);
+      const col = ['#fbbf24', '#38bdf8', '#a855f7', '#ec4899', '#22c55e', '#f1f5f9'];
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('i');
+        c.style.left = Math.random() * 100 + '%'; c.style.background = col[i % col.length];
+        c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--rot', (360 + Math.random() * 720) + 'deg');
+        c.style.animationDuration = (2.2 + Math.random() * 2) + 's'; c.style.animationDelay = (Math.random() * .8) + 's';
+        box.appendChild(c);
+      }
+      const b = document.createElement('div'); b.className = 'festa-box' + (grande ? ' grande' : '');
+      const em = document.createElement('div'); em.className = 'em'; em.textContent = grande ? '🏆' : '🎉';
+      const tx = document.createElement('div'); tx.textContent = testo.replace(/^🎉\s*/, '');
+      b.append(em, tx); box.appendChild(b);
+      clearTimeout(festaT); festaT = setTimeout(() => { box.innerHTML = ''; }, 5200);
+      if ($('speak') && $('speak').checked) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          festaCtx = festaCtx || new AC(); if (festaCtx.resume) festaCtx.resume();
+          const c = festaCtx, note = grande ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784, 1047];
+          note.forEach((f, i) => {
+            const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .12;
+            o.type = 'triangle'; o.frequency.value = f;
+            g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .36);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .4);
+          });
+        }
+      }
+      if (navigator.vibrate) navigator.vibrate(grande ? [120, 60, 120, 60, 240] : [120, 60, 120]);
+    } catch (e) {}
+  }
   function log(t, win) {
+    if (win && /^🎉/.test(t)) celebra(t);
     logLines.unshift({ t, win });
     const el = $('log'); el.innerHTML = '';
     logLines.slice(0, 30).forEach(l => { const d = document.createElement('div'); if (l.win) d.className = 'win'; d.textContent = l.t; el.appendChild(d); });
@@ -1360,7 +1407,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-az';
+  const VERSION = '26.11.2026-bb';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1542,6 +1589,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     lr.append(lb, lc, el('span', 'hint', vcount ? `${vcount} schermo LIM collegato` : 'Apri il link LIM sul computer collegato alla lavagna'));
     right.append(lr);
     const row = el('div', 'row');
+    const wa = el('button', 'primary', '💬 Invita con WhatsApp'); wa.style.cssText = 'font-size:1rem;padding:10px 16px';
+    wa.onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(`Giochiamo a tombola! Entra nella stanza con questo link: ${roomLink()}\n(oppure apri il gioco e scrivi il codice ${R.code})`), '_blank'); };
     const cp = el('button', null, '📋 Copia link');
     cp.onclick = () => { try { navigator.clipboard.writeText(roomLink()); cp.textContent = '✓ Copiato'; } catch (e) { link.select(); } };
     const sel = el('select'); for (let i = 1; i <= 6; i++) { const o = el('option', null, i); o.value = i; sel.appendChild(o); }
@@ -1551,7 +1600,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     late.onchange = () => { R.lateCards = late.checked; save(); broadcast(); };
     const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, 'Si possono prendere anche a partita iniziata');
     const cl = el('button', null, 'Chiudi stanza'); cl.onclick = closeRoom;
-    row.append(cp, lab, lab2, cl); right.append(row);
+    row.append(wa, cp, lab, lab2, cl); right.append(row);
     const hp = el('div', 'row');
     const hc = el('input'); hc.type = 'checkbox'; hc.checked = !!state.hostPlays;
     hc.onchange = () => { state.hostPlays = hc.checked; if (hc.checked && !state.amChosen) state.autoMark = !kids(); save(); render(); };
@@ -2216,7 +2265,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + '<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">'
         + '<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>'
         + '<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>'
-        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante «Copia link».</li>'
+        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante <b>«Invita con WhatsApp»</b>.</li>'
         + '<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>'
         + '<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>'
         + '<b>Giochi anche tu?</b><div class="seg">'
