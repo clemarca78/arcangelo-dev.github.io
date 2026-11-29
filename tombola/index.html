@@ -185,8 +185,6 @@ body.player .cards-bar.player-only { display: flex; }
 .stepper button { width: 38px; padding: 6px 0; font-size: 1.2rem; }
 .stepper span { font-weight: 800; font-size: 1.3rem; min-width: 1.6em; text-align: center; }
 .opt-auto { display: none; }
-.opt-auto-hint { display: none; text-align: left; margin-top: 8px; }
-.kids .opt-auto-hint, .player .opt-auto-hint, .host-plays .opt-auto-hint { display: block; }
 .kids .opt-auto, .player .opt-auto, .host-plays .opt-auto { display: flex; }
 body.player .host-only, body.nojoin .needs-join { display: none !important; }
 body.play-paper .host-cards, body.play-devices .host-cards, body.play-mixed .host-cards { display: none !important; }
@@ -246,6 +244,14 @@ body.lim #saveNote, body.lim #storeWarn, body.lim #setupBox { display: none !imp
 #setupBox > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 12px 0; }
 #setupBox > summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 #setupBox .setup-in { display: grid; gap: 16px; padding: 4px 0 16px; }
+.aiuto { flex: none; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: .8rem; font-weight: 700; line-height: 1; color: var(--accent); background: transparent; border: 1px solid var(--accent); }
+.aiuto:hover { background: rgba(56,189,248,.15); }
+.kids .aiuto { width: 30px; height: 30px; font-size: 1rem; }
+#aiutoSheet { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
+#aiutoSheet[hidden] { display: none; }
+#aiutoSheet .aiuto-box { width: min(100%, 560px); background: #121b31; border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+#aiutoSheet b { font-size: 1.15rem; }
+#aiutoSheet p { color: var(--muted); line-height: 1.5; font-size: 1rem; }
 #wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow: auto; background-color: var(--bg); background-image: radial-gradient(at 0% 0%, rgba(56,189,248,.15), transparent 50%), radial-gradient(at 100% 0%, rgba(168,85,247,.15), transparent 50%); }
 .wiz-card.ciao { background: none; border: 0; text-align: center; }
 #wizard[hidden] { display: none; }
@@ -355,6 +361,7 @@ details summary { cursor: pointer; font-weight: 600; }
 </head>
 <body>
 <div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
+<div id="aiutoSheet" role="dialog" aria-modal="true" hidden><div class="aiuto-box"><b id="aiutoTit"></b><p id="aiutoTxt"></p><button type="button" class="primary" id="aiutoOk">Ho capito</button></div></div>
 <div id="festa" aria-hidden="true"></div>
 <div id="toast"></div>
 <dialog id="scanDlg">
@@ -489,7 +496,7 @@ details summary { cursor: pointer; font-weight: 600; }
     <div class="row">
       <label class="hint" style="display:flex;gap:6px;align-items:center">Immagini sulle cartelle
         <select id="themeSel"></select>
-      </label>
+      </label><button type="button" class="aiuto" data-k="immagini" aria-label="Spiegazione: Immagini sulle cartelle">?</button>
     </div>
     <div class="row" id="joinRow">
       <input type="text" id="joinCodeIn" placeholder="Sei un giocatore? Scrivi il codice" maxlength="8" size="28" style="max-width:100%;box-sizing:border-box" autocomplete="off">
@@ -541,27 +548,26 @@ details summary { cursor: pointer; font-weight: 600; }
         <button class="host-only" id="resetBtn">Nuova partita</button>
       </div>
       <div class="opts">
-        <label><input type="checkbox" id="speak" checked> Voce</label>
-        <label class="opt-auto"><input type="checkbox" id="autoMark"> Segna numeri automaticamente</label>
+        <label><input type="checkbox" id="speak" checked> Voce</label><button type="button" class="aiuto" data-k="voce" aria-label="Spiegazione: Voce">?</button>
+        <label class="opt-auto"><input type="checkbox" id="autoMark"> Segna numeri automaticamente</label><button type="button" class="aiuto" data-k="automark" aria-label="Spiegazione: Segna numeri automaticamente">?</button>
         <details class="altre-opz">
           <summary>⚙️ Altre opzioni</summary>
           <div class="opts-in">
-            <label><input type="checkbox" id="smorfia" checked> Smorfia</label>
-            <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label>
+            <label><input type="checkbox" id="smorfia" checked> Smorfia</label><button type="button" class="aiuto" data-k="smorfia" aria-label="Spiegazione: Smorfia">?</button>
+            <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label><button type="button" class="aiuto host-only" data-k="anim" aria-label="Spiegazione: Animazione">?</button>
             <label class="host-only">Estrae
               <select id="drawerSel"></select>
-            </label>
+            </label><button type="button" class="aiuto host-only" data-k="estrae" aria-label="Spiegazione: Chi estrae">?</button>
             <label class="host-only">Ritmo
               <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
                 <option value="2500">Veloce</option>
                 <option value="5000" selected>Normale</option>
                 <option value="8000">Lento</option>
               </select>
-            </label>
+            </label><button type="button" class="aiuto host-only" data-k="ritmo" aria-label="Spiegazione: Ritmo">?</button>
           </div>
         </details>
       </div>
-      <p class="hint opt-auto-hint"><b>Segna numeri automaticamente</b>: se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono, utile per esercitarsi o per i bambini: ambo, terno e gli altri premi contano solo i numeri che hai segnato.</p>
       <div class="history" id="history"></div>
       <p class="hint host-only" style="margin-top:8px">Barra spaziatrice = estrai</p>
     </div>
@@ -569,7 +575,7 @@ details summary { cursor: pointer; font-weight: 600; }
     <div class="panel">
       <h2>Tabellone</h2>
       <div class="row host-only" id="sezRow" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-        <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sezOn"> 🧩 Tabellone a sezioni: i blocchi 3×5 del tabellone sono le cartelle del gestore, che può vincere anche lui</label>
+        <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sezOn"> 🧩 Tabellone a sezioni</label><button type="button" class="aiuto" data-k="sezioni" aria-label="Spiegazione: Tabellone a sezioni">?</button>
         <input type="text" id="gestoreName" maxlength="20" size="14" placeholder="Nome del gestore">
         <button id="sezNew" title="Passa il tabellone a un altro gestore">🔄 Cambia gestore</button>
       </div>
@@ -1452,7 +1458,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bg';
+  const VERSION = '26.11.2026-bi';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1645,14 +1651,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     late.onchange = () => { R.lateCards = late.checked; save(); broadcast(); };
     const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, 'Si possono prendere anche a partita iniziata');
     const cl = el('button', null, 'Chiudi stanza'); cl.onclick = closeRoom;
-    row.append(wa, cp, lab, lab2, cl); right.append(row);
+    row.append(wa, cp, lab, aiutoBtn('maxcart'), lab2, aiutoBtn('tardi'), cl); right.append(row);
     const hp = el('div', 'row');
     const hc = el('input'); hc.type = 'checkbox'; hc.checked = !!state.hostPlays;
     hc.onchange = () => { state.hostPlays = hc.checked; if (hc.checked && !state.amChosen) state.autoMark = !kids(); save(); render(); };
     const hl = el('label', 'hint'); hl.style.cssText = 'display:flex;gap:6px;align-items:center'; hl.append(hc, "🎟️ Gioco anch'io (le mie cartelle compaiono sotto il tabellone)");
     const hn = el('input'); hn.type = 'text'; hn.maxLength = 20; hn.size = 14; hn.placeholder = 'Il mio nome'; hn.value = state.hostName || '';
     hn.oninput = () => { state.hostName = hn.value; save(); };
-    hp.append(hl, hn); right.append(hp);
+    hp.append(hl, aiutoBtn('gioco'), hn); right.append(hp);
     // premi: a chiamata oppure automatici (solo se giocano tutti da dispositivo)
     const ap = el('div', 'row');
     if (state.play === 'devices') {
@@ -1660,7 +1666,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       ac.onchange = () => { R.autoPrizes = ac.checked; save(); render(); broadcast(); };
       const al = el('label', 'hint'); al.style.cssText = 'display:flex;gap:6px;align-items:center';
       al.append(ac, '🤖 Premi automatici: il gioco li assegna da solo (ambo, terno…) senza che i giocatori debbano chiamarli');
-      ap.append(al);
+      ap.append(al, aiutoBtn('premiauto'));
     } else {
       ap.append(el('span', 'hint', '🤖 I premi automatici sono disponibili solo con la modalità «Dispositivi»: con le cartelle di carta il gioco non conosce le cartelle, quindi i premi si chiamano o si controllano con il QR.'));
     }
@@ -1751,6 +1757,32 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     b2.onclick = () => { try { localStorage.removeItem('tombola-ultima-stanza'); } catch (e) {} box.hidden = true; };
     box.append(t, b1, b2);
   }
+  // ---------- aiuto contestuale: il «?» accanto alle opzioni spiega a cosa servono ----------
+  const AIUTI = {
+    voce: ['🔊 Voce', 'Il dispositivo dice ad alta voce ogni numero estratto e, se «Smorfia» è attiva, anche la frase abbinata. Togli la spunta per il silenzio: i numeri restano scritti sullo schermo.'],
+    smorfia: ['💬 Smorfia', 'Con la spunta, sotto ogni numero compare (e si legge) la frase del tema scelto: i proverbi ginosini, la smorfia napoletana o un altro tema. Senza spunta vedi solo il numero.'],
+    anim: ['🎬 Animazione', 'Prima di ogni numero compare una breve scena animata in cui viene estratto. È più scenografico, ma ogni estrazione dura qualche secondo in più.'],
+    estrae: ['🧑‍🏫 Chi estrae', 'È il personaggio che compare nell\'animazione mentre estrae la pallina. È solo un effetto: non cambia i numeri che escono.'],
+    ritmo: ['⏱️ Ritmo', 'Vale con «▶ Auto»: ogni quanto esce un numero. Il successivo aspetta sempre che la voce abbia finito di leggere, quindi con le frasi lunghe può passare più tempo. Con l\'animazione passano almeno 5-6 secondi.'],
+    automark: ['✅ Segna numeri automaticamente', 'Se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono: utile per esercitarsi o per i bambini. In quel caso ambo, terno e gli altri premi contano solo i numeri che hai segnato.'],
+    sezioni: ['🧩 Tabellone a sezioni', 'Il tabellone viene diviso in blocchi da 3 righe per 5 numeri, che fanno da «cartelle» del gestore (per esempio la maestra), il quale può vincere anche lui. Scrivi un nome per il gestore e usa «Cambia gestore» per passare al successivo.'],
+    immagini: ['🖼️ Immagini sulle cartelle', 'Il disegno che compare su ogni cartella: uno diverso per ciascuna, uno solo per tutte, oppure nessuno. Aiuta i bambini a riconoscere la propria cartella.'],
+    premiauto: ['🤖 Premi automatici', 'Il gioco assegna da solo ambo, terno, quaterna, cinquina e tombola appena una cartella li raggiunge, senza che i giocatori debbano chiamarli. Funziona solo se tutti giocano da dispositivo. Se lo togli, i giocatori chiamano il premio con il pulsante «📣».'],
+    gioco: ['🎟️ Gioco anch\'io', 'Anche tu, che estrai, giochi con le tue cartelle, che compaiono sotto il tabellone. Scrivi il tuo nome per farti riconoscere dagli altri.'],
+    maxcart: ['🃏 Massimo cartelle a testa', 'Quante cartelle al massimo può prendere ogni giocatore. Più cartelle, più numeri da seguire.'],
+    tardi: ['⏰ Cartelle a partita iniziata', 'Se è spuntato, chi entra dopo l\'inizio può comunque scegliere le sue cartelle. Altrimenti le cartelle si bloccano con il primo numero estratto.']
+  };
+  function mostraAiuto(k) { const a = AIUTI[k]; if (!a) return; $('aiutoTit').textContent = a[0]; $('aiutoTxt').textContent = a[1]; $('aiutoSheet').hidden = false; $('aiutoOk').focus({ preventScroll: true }); }
+  function chiudiAiuto() { $('aiutoSheet').hidden = true; }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('.aiuto');
+    if (b) { ev.preventDefault(); ev.stopPropagation(); mostraAiuto(b.dataset.k); return; }
+    if (ev.target === $('aiutoSheet')) chiudiAiuto();
+  }, true);
+  $('aiutoOk').onclick = chiudiAiuto;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('aiutoSheet').hidden) chiudiAiuto(); });
+  const aiutoBtn = (k, cls) => { const b = el('button', 'aiuto' + (cls ? ' ' + cls : ''), '?'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', 'Spiegazione: ' + AIUTI[k][0]); return b; };
+
   // ---------- uso senza internet e installazione ----------
   // Il gioco e gli audio dei proverbi si salvano nel dispositivo: dopo la prima apertura funziona anche senza rete (per le stanze con più dispositivi serve comunque internet).
   function aggiornaOffline() {
