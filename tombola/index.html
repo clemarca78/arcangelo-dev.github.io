@@ -356,7 +356,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <button id="modeClassic">Classica</button>
       <button id="modeKids">🧒 Bambini</button>
       <button id="limBtn" title="Schermo grande per la LIM">📺 LIM</button>
-      <button id="wizBtn" title="Ti accompagna passo dopo passo a preparare il gioco">🎲 Giochiamo</button>
+      <button id="wizBtn" title="Ricomincia la guida: ti fa qualche domanda e prepara una nuova partita">🧭 Guida passo passo</button>
       <label class="only-kids" style="gap:6px;align-items:center;color:var(--muted);font-size:.9rem">Numeri fino a
         <select id="maxSel"><option value="20">20</option><option value="30">30</option><option value="60">60</option><option value="90">90</option></select>
       </label>
@@ -1360,7 +1360,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ax';
+  const VERSION = '26.11.2026-ay';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
