@@ -50,14 +50,16 @@ header { display: flex; justify-content: space-between; align-items: center; fle
 @keyframes pop { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
 
 .info { min-height: 74px; margin-bottom: 12px; }
-.themecredit { margin: -4px 0 10px; font-size: .78rem; color: var(--muted); }
-.themecredit[hidden] { display: none; }
+.themecredit { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+.themecredit-box { margin: -2px 0 10px; font-size: .78rem; color: var(--muted); }
+.themecredit-box[hidden] { display: none; }
+.themecredit-box summary { cursor: pointer; }
 .rejoin { margin-bottom: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(251,191,36,.16); border: 1px solid var(--gold); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .95rem; }
 .rejoin[hidden] { display: none; }
 .info .words { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
 .info .dec { font-size: .95rem; color: var(--accent); margin: 2px 0 6px; }
-.info .smorf { font-size: 1.05rem; }
-.info .smorf b { font-size: 1.6rem; margin-right: 6px; vertical-align: middle; }
+.info .smorf { font-size: 1.3rem; line-height: 1.35; }
+.info .smorf b { font-size: 2rem; margin-right: 6px; vertical-align: middle; }
 .info .smorf i { color: var(--muted); font-style: normal; }
 .info .voce { margin-top: 6px; font-size: .85rem; color: var(--muted); }
 
@@ -72,6 +74,12 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 select { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
 .opts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-size: .9rem; color: var(--muted); }
 .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.altre-opz { width: 100%; text-align: center; }
+.altre-opz summary { cursor: pointer; color: var(--accent); }
+.altre-opz .opts-in { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+#estraiFisso { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 24px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 55%, transparent); }
+#estraiFisso button { width: 100%; font-size: 1.3rem; padding: 14px; }
+@media (max-width: 700px) { #estraiFisso:not([hidden]) { display: block; } body.estrai-fisso { padding-bottom: 96px; } }
 .history { margin-top: 14px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 34px; }
 .history span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 700; background: rgba(251,191,36,.18); color: var(--gold); }
 
@@ -140,7 +148,7 @@ body:not(.player) .prize.locked:not(.won)::after { content: '🔒 prima ' attr(d
 .kids .ball { width: 180px; height: 180px; font-size: 5.5rem; }
 .kids .info .words { font-size: 2.2rem; }
 .kids .info .dec { font-size: 1.15rem; }
-.kids .info .smorf { font-size: 1.25rem; }
+.kids .info .smorf { font-size: 1.45rem; }
 .kids .info .smorf b { font-size: 2.6rem; }
 .kids .board div { font-size: clamp(.9rem, 3vw, 1.5rem); }
 .shake { animation: shake .35s; }
@@ -322,6 +330,7 @@ details summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
 <div id="festa" aria-hidden="true"></div>
 <div id="toast"></div>
 <dialog id="scanDlg">
@@ -490,7 +499,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <h2>Estrazione</h2>
       <div class="ball empty" id="ball">–</div>
       <div class="info" id="info"></div>
-      <div class="themecredit" id="themeCredit" hidden></div>
+      <details class="themecredit-box" id="themeCreditBox" hidden><summary>ℹ️ Crediti e voci</summary><div class="themecredit" id="themeCredit"></div></details>
       <div id="urnBox" class="host-only">
         <div class="row" style="justify-content:center;margin-top:0">
           <input type="text" inputmode="numeric" id="urnNum" placeholder="N°" maxlength="2" autocomplete="off">
@@ -508,19 +517,24 @@ details summary { cursor: pointer; font-weight: 600; }
       </div>
       <div class="opts">
         <label><input type="checkbox" id="speak" checked> Voce</label>
-        <label><input type="checkbox" id="smorfia" checked> Smorfia</label>
-        <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label>
-        <label class="host-only">Estrae
-          <select id="drawerSel"></select>
-        </label>
         <label class="opt-auto"><input type="checkbox" id="autoMark"> Segna numeri automaticamente</label>
-        <label class="host-only">Ritmo
-          <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
-            <option value="2500">Veloce</option>
-            <option value="5000" selected>Normale</option>
-            <option value="8000">Lento</option>
-          </select>
-        </label>
+        <details class="altre-opz">
+          <summary>⚙️ Altre opzioni</summary>
+          <div class="opts-in">
+            <label><input type="checkbox" id="smorfia" checked> Smorfia</label>
+            <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label>
+            <label class="host-only">Estrae
+              <select id="drawerSel"></select>
+            </label>
+            <label class="host-only">Ritmo
+              <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
+                <option value="2500">Veloce</option>
+                <option value="5000" selected>Normale</option>
+                <option value="8000">Lento</option>
+              </select>
+            </label>
+          </div>
+        </details>
       </div>
       <p class="hint opt-auto-hint"><b>Segna numeri automaticamente</b>: se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono, utile per esercitarsi o per i bambini: ambo, terno e gli altri premi contano solo i numeri che hai segnato.</p>
       <div class="history" id="history"></div>
@@ -722,6 +736,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
+  let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
   const guidaVista = () => { try { return !!sessionStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } };
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
   const KEY = LIM_VIEW ? 'tombola-lim-' + ROOM_CODE : isPlayer ? 'tombola-player-' + ROOM_CODE : 'tombola-proto-v2';
@@ -1188,7 +1203,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         ? 'Tema di questa partita: ' + TombolaTemi.name(state.sTheme) + (state.themeMode === 'auto' ? ' (cambia a ogni nuova partita)' : '') + moreHint(state.sTheme)
         : 'La pallina racconta la smorfia napoletana, in versione per bambini.';
     }
-    { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCredit').hidden = !cr; $('themeCredit').textContent = cr; }
+    { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCreditBox').hidden = !cr; $('themeCredit').textContent = cr; }
     $('autoMark').checked = !!state.autoMark;
     if (isPlayer) {
       const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
@@ -1215,6 +1230,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     $('counter').textContent = `Estratti: ${state.drawn.length} / ${state.max}`;
     const fine = finita();
     $('drawBtn').disabled = $('autoBtn').disabled = state.drawn.length >= state.max || fine;
+    aggiornaFisso();
     $('urnNum').disabled = $('urnAdd').disabled = fine;
     $('fine').hidden = !fine; $('fine').textContent = fine ? finePerche() : '';
 
@@ -1407,7 +1423,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bb';
+  const VERSION = '26.11.2026-bc';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2325,6 +2341,20 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // «Faccio da solo»: chiude la guida e mostra le impostazioni, per sceglierle a mano
   function wizSalta() { wizClose(); $('setupBox').open = true; }
   function wizClose() { $('wizard').hidden = true; try { sessionStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
+  // Su telefono, quando il pulsante «Estrai» è fuori dallo schermo ne compare uno fisso in basso, sempre a portata di pollice.
+  function aggiornaFisso() {
+    const db = $('drawBtn'), fisso = $('estraiFisso'), fb = $('estraiFissoBtn');
+    if (!db || !fisso || !fb) return;
+    const mostra = !isPlayer && !LIM_VIEW && !limOn && !drawVisible && db.offsetParent !== null;
+    fisso.hidden = !mostra; document.body.classList.toggle('estrai-fisso', mostra);
+    fb.disabled = db.disabled;
+    fb.textContent = state.drawn.length ? `🎲 Estrai · ultimo: ${state.drawn[state.drawn.length - 1]}` : '🎲 Estrai';
+  }
+  try {
+    new IntersectionObserver(es => { drawVisible = es[0].isIntersecting; aggiornaFisso(); }).observe($('drawBtn'));
+    new MutationObserver(aggiornaFisso).observe($('drawBtn'), { attributes: true });
+  } catch (e) {}
+  $('estraiFissoBtn').onclick = () => $('drawBtn').click();
   function wizOpen(daSola) {
     W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
     wizDefaults(kids() ? 'bambini' : 'adulti');
