@@ -7,6 +7,11 @@
 <meta name="author" content="Arcangelo Clemente">
 <meta name="description" content="Tombola per la scuola e per la famiglia, di Arcangelo Clemente: smorfia, modalità bambini, multiplayer e cartelle stampabili.">
 <meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tombola">
 <style>
 :root {
   --bg: #0b1120; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
@@ -417,6 +422,7 @@ details summary { cursor: pointer; font-weight: 600; }
     <summary>⚙️ Impostazioni della partita <small>modalità, tema, come giocate</small></summary>
     <div class="setup-in">
       <div class="row" style="margin:0;align-items:center"><button id="wizBtn" title="Ricomincia la guida: ti fa qualche domanda e prepara una nuova partita">🧭 Guida passo passo</button><span class="hint">Ricomincia dalle domande e prepara una nuova partita.</span></div>
+      <div class="row" id="offlineRow" style="margin:0;align-items:center" hidden><span class="hint" id="offlineStato" style="text-align:left"></span><button id="installaBtn" hidden>📲 Aggiungi alla schermata Home</button></div>
   <details class="panel savenote host-only" id="saveNote">
     <summary>ℹ️ Dove si salva la partita (e quando si può perdere)</summary>
     <p><b>Dove si salva:</b> la partita in corso, i numeri usciti, le cartelle, i tuoi temi e le impostazioni restano <b>solo nel browser di questo dispositivo</b>. Non vengono salvati su internet né su un server.</p>
@@ -756,6 +762,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
+  const PG = { open: false, step: 1 };   // mini-guida del giocatore
+  let offlinePronto = false, installEvt = null;
   let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
   const guidaVista = () => { try { return !!sessionStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } };
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
@@ -1230,6 +1238,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       $('cardsCount').textContent = n;
       $('cardsMinus').disabled = locked || n <= 1;
       $('cardsPlus').disabled = locked || n >= mx;
+      if (PG.open && PG.step >= 2) pgRender();
       $('cardsLimit').textContent = locked ? 'Cartelle bloccate: la partita è iniziata'
         : `Puoi prenderne fino a ${mx}${state.late ? '' : ', prima che inizi la partita'}`;
     }
@@ -1443,7 +1452,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bf';
+  const VERSION = '26.11.2026-bg';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1742,6 +1751,85 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     b2.onclick = () => { try { localStorage.removeItem('tombola-ultima-stanza'); } catch (e) {} box.hidden = true; };
     box.append(t, b1, b2);
   }
+  // ---------- uso senza internet e installazione ----------
+  // Il gioco e gli audio dei proverbi si salvano nel dispositivo: dopo la prima apertura funziona anche senza rete (per le stanze con più dispositivi serve comunque internet).
+  function aggiornaOffline() {
+    const riga = $('offlineRow'), st = $('offlineStato'), bt = $('installaBtn');
+    if (!riga) return;
+    const ok = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+    riga.hidden = !ok || isPlayer; if (!ok) return;
+    const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    st.textContent = (offlinePronto ? '✅ Pronto: funziona anche senza internet.' : '⏳ Sto preparando il gioco per funzionare senza internet…')
+      + (ios && !standalone ? ' Per averlo come app: tocca «Condividi» e poi «Aggiungi alla schermata Home».' : '');
+    bt.hidden = !installEvt || standalone;
+  }
+  window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; aggiornaOffline(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; aggiornaOffline(); });
+  $('installaBtn').onclick = () => { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; aggiornaOffline(); }); };
+  (function preparaOffline() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    const via = () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // dopo qualche secondo, senza disturbare, si salvano nel dispositivo gli audio dei proverbi
+      setTimeout(() => {
+        if (!('caches' in window)) { aggiornaOffline(); return; }
+        const urls = [...AUDIO_GINOSA].map(audioUrl);
+        caches.open('tombola-audio-v1')
+          .then(c => Promise.all(urls.map(u => c.match(u).then(h => h || c.add(u).catch(() => {})))))
+          .then(() => { offlinePronto = true; aggiornaOffline(); })
+          .catch(() => {});
+      }, 4000);
+    };
+    if (document.readyState === 'complete') via(); else window.addEventListener('load', via);
+  })();
+  aggiornaOffline();
+
+  // ---------- mini-guida per chi entra come giocatore ----------
+  function pgOpen() { PG.open = true; PG.step = 1; $('wizard').hidden = false; pgRender(); }
+  function pgClose() { PG.open = false; $('wizard').hidden = true; }
+  function pgRender() {
+    if (!PG.open) return;
+    const k = state.mode === 'kids', auto = !!state.autoPrizes;
+    let h = '<div class="wiz-dots">' + [1, 2, 3].map(i => `<i class="${i <= PG.step ? 'on' : ''}"></i>`).join('') + '</div>';
+    if (PG.step === 1) {
+      h += `<h3>Benvenuto! 👋</h3><p>Sei entrato nella stanza <b>${esc(ROOM_CODE)}</b>. Chi estrae i numeri ti vede con il nome che scrivi qui sotto. Puoi usare anche un nome di fantasia.</p>`
+        + '<input type="text" id="pgName" maxlength="20" placeholder="Il tuo nome" autocomplete="off" style="padding:14px;font-size:1.15rem">'
+        + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
+    } else if (PG.step === 2) {
+      if (!state.cards.length) {
+        h += '<h3>Un attimo…</h3><p>Mi collego alla stanza e preparo le tue cartelle. Se ci mette troppo, controlla di avere internet.</p>';
+      } else {
+        const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
+        h += '<h3>Quante cartelle vuoi?</h3><p>Ogni cartella ha i suoi numeri. Più cartelle hai, più possibilità hai di vincere, ma più numeri devi seguire. Se non sei sicuro, <b>2</b> vanno bene.</p>'
+          + `<div class="stepper" style="justify-content:center;font-size:1.6rem"><button type="button" id="pgMeno" aria-label="Meno cartelle"${locked || n <= 1 ? ' disabled' : ''}>−</button><b style="min-width:2ch;text-align:center">${n}</b><button type="button" id="pgPiu" aria-label="Più cartelle"${locked || n >= mx ? ' disabled' : ''}>+</button></div>`
+          + `<p style="text-align:center">${locked ? 'La partita è già iniziata: le cartelle non si possono più cambiare.' : 'Puoi prenderne fino a ' + mx + '.'}</p>`
+          + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
+      }
+    } else {
+      h += '<h3>Come si gioca</h3><div class="wiz-box"><ol class="wiz-steps">'
+        + '<li>👀 <b>Chi estrae</b> dice i numeri: compaiono da soli sul tuo schermo, in alto.</li>'
+        + (k ? '<li>👆 Quando esce un numero che hai sulla cartella, <b>toccalo</b> per segnarlo.</li>'
+             : '<li>✅ I numeri che escono e che hai sulla cartella si <b>segnano da soli</b>. Se preferisci segnarli tu, togli la spunta a «Segna numeri automaticamente».</li>')
+        + (auto ? '<li>🏆 I premi (ambo, terno, quaterna, cinquina, tombola) <b>arrivano da soli</b>: non devi fare niente.</li>'
+                : '<li>🏆 Quando fai ambo, terno, quaterna, cinquina o tombola, premi il pulsante <b>«📣»</b> sotto la cartella per avvisare chi estrae.</li>')
+        + '<li>📌 Non chiudere la pagina e non usare la navigazione privata: le tue cartelle restano su questo dispositivo.</li></ol></div>'
+        + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgFine">Ho capito, giochiamo!</button></div>';
+    }
+    $('wizCard').classList.remove('ciao'); $('wizCard').innerHTML = h;
+    if ($('pgName')) { $('pgName').value = state.pname || ''; $('pgName').onkeydown = e => { if (e.key === 'Enter') $('pgNext').click(); }; $('pgName').focus({ preventScroll: true }); }
+    if ($('pgMeno')) $('pgMeno').onclick = () => send({ t: 'cards', n: state.cards.length - 1 });
+    if ($('pgPiu')) $('pgPiu').onclick = () => send({ t: 'cards', n: state.cards.length + 1 });
+    if ($('pgNext')) $('pgNext').onclick = () => {
+      if (PG.step === 1) {
+        const n = ($('pgName').value || '').trim();
+        if (!n) { $('pgName').focus(); toast('Scrivi il tuo nome'); return; }
+        $('joinName').value = n; $('joinBtn').click();
+      }
+      PG.step++; pgRender();
+    };
+    if ($('pgFine')) $('pgFine').onclick = () => { pgClose(); const c = document.querySelector('.host-cards'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  }
   function startPlayer() {
     document.body.classList.add('player');
     $('speak').checked = false;                 // la voce la fa il dispositivo del maestro
@@ -1759,6 +1847,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     $('cardsPlus').onclick = () => send({ t: 'cards', n: state.cards.length + 1 });
     $('joinName').onkeydown = e => { if (e.key === 'Enter') go(); };
     if (state.pname) playerConnect(); else document.body.classList.add('nojoin');
+    if (!state.pname && !LIM_VIEW) pgOpen();   // prima volta: mini-guida (nome, cartelle, come si gioca)
     render();
   }
 
