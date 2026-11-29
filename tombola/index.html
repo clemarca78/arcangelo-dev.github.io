@@ -50,14 +50,16 @@ header { display: flex; justify-content: space-between; align-items: center; fle
 @keyframes pop { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
 
 .info { min-height: 74px; margin-bottom: 12px; }
-.themecredit { margin: -4px 0 10px; font-size: .78rem; color: var(--muted); }
-.themecredit[hidden] { display: none; }
+.themecredit { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+.themecredit-box { margin: -2px 0 10px; font-size: .78rem; color: var(--muted); }
+.themecredit-box[hidden] { display: none; }
+.themecredit-box summary { cursor: pointer; }
 .rejoin { margin-bottom: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(251,191,36,.16); border: 1px solid var(--gold); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .95rem; }
 .rejoin[hidden] { display: none; }
 .info .words { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
 .info .dec { font-size: .95rem; color: var(--accent); margin: 2px 0 6px; }
-.info .smorf { font-size: 1.05rem; }
-.info .smorf b { font-size: 1.6rem; margin-right: 6px; vertical-align: middle; }
+.info .smorf { font-size: 1.3rem; line-height: 1.35; }
+.info .smorf b { font-size: 2rem; margin-right: 6px; vertical-align: middle; }
 .info .smorf i { color: var(--muted); font-style: normal; }
 .info .voce { margin-top: 6px; font-size: .85rem; color: var(--muted); }
 
@@ -72,6 +74,12 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 select { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
 .opts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-size: .9rem; color: var(--muted); }
 .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.altre-opz { width: 100%; text-align: center; }
+.altre-opz summary { cursor: pointer; color: var(--accent); }
+.altre-opz .opts-in { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+#estraiFisso { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 24px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 55%, transparent); }
+#estraiFisso button { width: 100%; font-size: 1.3rem; padding: 14px; }
+@media (max-width: 700px) { #estraiFisso:not([hidden]) { display: block; } body.estrai-fisso { padding-bottom: 96px; } }
 .history { margin-top: 14px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 34px; }
 .history span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 700; background: rgba(251,191,36,.18); color: var(--gold); }
 
@@ -140,7 +148,7 @@ body:not(.player) .prize.locked:not(.won)::after { content: '🔒 prima ' attr(d
 .kids .ball { width: 180px; height: 180px; font-size: 5.5rem; }
 .kids .info .words { font-size: 2.2rem; }
 .kids .info .dec { font-size: 1.15rem; }
-.kids .info .smorf { font-size: 1.25rem; }
+.kids .info .smorf { font-size: 1.45rem; }
 .kids .info .smorf b { font-size: 2.6rem; }
 .kids .board div { font-size: clamp(.9rem, 3vw, 1.5rem); }
 .shake { animation: shake .35s; }
@@ -293,6 +301,14 @@ input[type=text] { font: inherit; background: var(--bg); color: var(--text); bor
 .verdict .no { color: var(--muted); }
 .err { color: var(--pink); font-size: .9rem; margin-top: 8px; }
 
+#festa { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+#festa i { position: absolute; top: -14px; width: 10px; height: 16px; border-radius: 2px; opacity: .95; animation: festaCade linear forwards; }
+@keyframes festaCade { to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(var(--rot, 540deg)); opacity: .9; } }
+#festa .festa-box { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0) scale(.6); background: rgba(11,17,32,.92); border: 2px solid var(--gold); border-radius: 20px; padding: 18px 26px; text-align: center; max-width: min(92vw, 520px); font-size: 1.25rem; font-weight: 700; color: var(--text); animation: festaBox 3.2s ease forwards; box-shadow: 0 10px 40px rgba(251,191,36,.35); }
+#festa .festa-box .em { font-size: 3rem; line-height: 1.1; }
+#festa .festa-box.grande { font-size: 1.6rem; border-color: var(--pink); box-shadow: 0 10px 50px rgba(236,72,153,.5); }
+@keyframes festaBox { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1.05); opacity: 1; } 20% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { transform: translate(-50%, -20px) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #festa i { display: none; } }
 #toast {
   position: fixed; left: 50%; top: 24px; transform: translate(-50%, -150%); z-index: 10;
   background: var(--gold); color: #1e1b4b; font-weight: 800; font-size: 1.4rem;
@@ -314,6 +330,8 @@ details summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
+<div id="festa" aria-hidden="true"></div>
 <div id="toast"></div>
 <dialog id="scanDlg">
   <video id="scanVideo" playsinline muted></video>
@@ -356,7 +374,6 @@ details summary { cursor: pointer; font-weight: 600; }
       <button id="modeClassic">Classica</button>
       <button id="modeKids">🧒 Bambini</button>
       <button id="limBtn" title="Schermo grande per la LIM">📺 LIM</button>
-      <button id="wizBtn" title="Ti accompagna passo dopo passo a preparare il gioco">🎲 Giochiamo</button>
       <label class="only-kids" style="gap:6px;align-items:center;color:var(--muted);font-size:.9rem">Numeri fino a
         <select id="maxSel"><option value="20">20</option><option value="30">30</option><option value="60">60</option><option value="90">90</option></select>
       </label>
@@ -380,6 +397,7 @@ details summary { cursor: pointer; font-weight: 600; }
   <details class="host-only" id="setupBox">
     <summary>⚙️ Impostazioni della partita <small>modalità, tema, come giocate</small></summary>
     <div class="setup-in">
+      <div class="row" style="margin:0;align-items:center"><button id="wizBtn" title="Ricomincia la guida: ti fa qualche domanda e prepara una nuova partita">🧭 Guida passo passo</button><span class="hint">Ricomincia dalle domande e prepara una nuova partita.</span></div>
   <details class="panel savenote host-only" id="saveNote">
     <summary>ℹ️ Dove si salva la partita (e quando si può perdere)</summary>
     <p><b>Dove si salva:</b> la partita in corso, i numeri usciti, le cartelle, i tuoi temi e le impostazioni restano <b>solo nel browser di questo dispositivo</b>. Non vengono salvati su internet né su un server.</p>
@@ -481,7 +499,7 @@ details summary { cursor: pointer; font-weight: 600; }
       <h2>Estrazione</h2>
       <div class="ball empty" id="ball">–</div>
       <div class="info" id="info"></div>
-      <div class="themecredit" id="themeCredit" hidden></div>
+      <details class="themecredit-box" id="themeCreditBox" hidden><summary>ℹ️ Crediti e voci</summary><div class="themecredit" id="themeCredit"></div></details>
       <div id="urnBox" class="host-only">
         <div class="row" style="justify-content:center;margin-top:0">
           <input type="text" inputmode="numeric" id="urnNum" placeholder="N°" maxlength="2" autocomplete="off">
@@ -499,19 +517,24 @@ details summary { cursor: pointer; font-weight: 600; }
       </div>
       <div class="opts">
         <label><input type="checkbox" id="speak" checked> Voce</label>
-        <label><input type="checkbox" id="smorfia" checked> Smorfia</label>
-        <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label>
-        <label class="host-only">Estrae
-          <select id="drawerSel"></select>
-        </label>
         <label class="opt-auto"><input type="checkbox" id="autoMark"> Segna numeri automaticamente</label>
-        <label class="host-only">Ritmo
-          <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
-            <option value="2500">Veloce</option>
-            <option value="5000" selected>Normale</option>
-            <option value="8000">Lento</option>
-          </select>
-        </label>
+        <details class="altre-opz">
+          <summary>⚙️ Altre opzioni</summary>
+          <div class="opts-in">
+            <label><input type="checkbox" id="smorfia" checked> Smorfia</label>
+            <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label>
+            <label class="host-only">Estrae
+              <select id="drawerSel"></select>
+            </label>
+            <label class="host-only">Ritmo
+              <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
+                <option value="2500">Veloce</option>
+                <option value="5000" selected>Normale</option>
+                <option value="8000">Lento</option>
+              </select>
+            </label>
+          </div>
+        </details>
       </div>
       <p class="hint opt-auto-hint"><b>Segna numeri automaticamente</b>: se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono, utile per esercitarsi o per i bambini: ambo, terno e gli altri premi contano solo i numeri che hai segnato.</p>
       <div class="history" id="history"></div>
@@ -713,6 +736,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
+  let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
   const guidaVista = () => { try { return !!sessionStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } };
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
   const KEY = LIM_VIEW ? 'tombola-lim-' + ROOM_CODE : isPlayer ? 'tombola-player-' + ROOM_CODE : 'tombola-proto-v2';
@@ -1083,11 +1107,49 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   let toastT;
   function toast(t) {
+    if (/^🎉/.test(t)) return;   // i premi li annuncia già la festa (riquadro e coriandoli)
     const el = $('toast'); el.textContent = t; el.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200);
   }
   const logLines = [];
+  // Festa per i premi: coriandoli, un riquadro con il premio, un breve suono (se la voce è attiva) e una vibrazione.
+  let festaCtx = null, festaT = null;
+  function celebra(testo) {
+    try {
+      const grande = /tombola/i.test(testo);
+      const box = $('festa'); box.innerHTML = '';
+      const n = (grande ? 110 : 55) * (kids() ? 1.3 : 1);
+      const col = ['#fbbf24', '#38bdf8', '#a855f7', '#ec4899', '#22c55e', '#f1f5f9'];
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('i');
+        c.style.left = Math.random() * 100 + '%'; c.style.background = col[i % col.length];
+        c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--rot', (360 + Math.random() * 720) + 'deg');
+        c.style.animationDuration = (2.2 + Math.random() * 2) + 's'; c.style.animationDelay = (Math.random() * .8) + 's';
+        box.appendChild(c);
+      }
+      const b = document.createElement('div'); b.className = 'festa-box' + (grande ? ' grande' : '');
+      const em = document.createElement('div'); em.className = 'em'; em.textContent = grande ? '🏆' : '🎉';
+      const tx = document.createElement('div'); tx.textContent = testo.replace(/^🎉\s*/, '');
+      b.append(em, tx); box.appendChild(b);
+      clearTimeout(festaT); festaT = setTimeout(() => { box.innerHTML = ''; }, 5200);
+      if ($('speak') && $('speak').checked) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          festaCtx = festaCtx || new AC(); if (festaCtx.resume) festaCtx.resume();
+          const c = festaCtx, note = grande ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784, 1047];
+          note.forEach((f, i) => {
+            const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .12;
+            o.type = 'triangle'; o.frequency.value = f;
+            g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .36);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .4);
+          });
+        }
+      }
+      if (navigator.vibrate) navigator.vibrate(grande ? [120, 60, 120, 60, 240] : [120, 60, 120]);
+    } catch (e) {}
+  }
   function log(t, win) {
+    if (win && /^🎉/.test(t)) celebra(t);
     logLines.unshift({ t, win });
     const el = $('log'); el.innerHTML = '';
     logLines.slice(0, 30).forEach(l => { const d = document.createElement('div'); if (l.win) d.className = 'win'; d.textContent = l.t; el.appendChild(d); });
@@ -1141,7 +1203,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         ? 'Tema di questa partita: ' + TombolaTemi.name(state.sTheme) + (state.themeMode === 'auto' ? ' (cambia a ogni nuova partita)' : '') + moreHint(state.sTheme)
         : 'La pallina racconta la smorfia napoletana, in versione per bambini.';
     }
-    { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCredit').hidden = !cr; $('themeCredit').textContent = cr; }
+    { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCreditBox').hidden = !cr; $('themeCredit').textContent = cr; }
     $('autoMark').checked = !!state.autoMark;
     if (isPlayer) {
       const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
@@ -1168,6 +1230,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     $('counter').textContent = `Estratti: ${state.drawn.length} / ${state.max}`;
     const fine = finita();
     $('drawBtn').disabled = $('autoBtn').disabled = state.drawn.length >= state.max || fine;
+    aggiornaFisso();
     $('urnNum').disabled = $('urnAdd').disabled = fine;
     $('fine').hidden = !fine; $('fine').textContent = fine ? finePerche() : '';
 
@@ -1360,7 +1423,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-ax';
+  const VERSION = '26.11.2026-bc';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1542,6 +1605,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     lr.append(lb, lc, el('span', 'hint', vcount ? `${vcount} schermo LIM collegato` : 'Apri il link LIM sul computer collegato alla lavagna'));
     right.append(lr);
     const row = el('div', 'row');
+    const wa = el('button', 'primary', '💬 Invita con WhatsApp'); wa.style.cssText = 'font-size:1rem;padding:10px 16px';
+    wa.onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(`Giochiamo a tombola! Entra nella stanza con questo link: ${roomLink()}\n(oppure apri il gioco e scrivi il codice ${R.code})`), '_blank'); };
     const cp = el('button', null, '📋 Copia link');
     cp.onclick = () => { try { navigator.clipboard.writeText(roomLink()); cp.textContent = '✓ Copiato'; } catch (e) { link.select(); } };
     const sel = el('select'); for (let i = 1; i <= 6; i++) { const o = el('option', null, i); o.value = i; sel.appendChild(o); }
@@ -1551,7 +1616,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     late.onchange = () => { R.lateCards = late.checked; save(); broadcast(); };
     const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, 'Si possono prendere anche a partita iniziata');
     const cl = el('button', null, 'Chiudi stanza'); cl.onclick = closeRoom;
-    row.append(cp, lab, lab2, cl); right.append(row);
+    row.append(wa, cp, lab, lab2, cl); right.append(row);
     const hp = el('div', 'row');
     const hc = el('input'); hc.type = 'checkbox'; hc.checked = !!state.hostPlays;
     hc.onchange = () => { state.hostPlays = hc.checked; if (hc.checked && !state.amChosen) state.autoMark = !kids(); save(); render(); };
@@ -2216,7 +2281,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + '<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">'
         + '<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>'
         + '<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>'
-        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante «Copia link».</li>'
+        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante <b>«Invita con WhatsApp»</b>.</li>'
         + '<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>'
         + '<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>'
         + '<b>Giochi anche tu?</b><div class="seg">'
@@ -2276,6 +2341,20 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // «Faccio da solo»: chiude la guida e mostra le impostazioni, per sceglierle a mano
   function wizSalta() { wizClose(); $('setupBox').open = true; }
   function wizClose() { $('wizard').hidden = true; try { sessionStorage.setItem(WIZ_SEEN, '1'); } catch (e) {} }
+  // Su telefono, quando il pulsante «Estrai» è fuori dallo schermo ne compare uno fisso in basso, sempre a portata di pollice.
+  function aggiornaFisso() {
+    const db = $('drawBtn'), fisso = $('estraiFisso'), fb = $('estraiFissoBtn');
+    if (!db || !fisso || !fb) return;
+    const mostra = !isPlayer && !LIM_VIEW && !limOn && !drawVisible && db.offsetParent !== null;
+    fisso.hidden = !mostra; document.body.classList.toggle('estrai-fisso', mostra);
+    fb.disabled = db.disabled;
+    fb.textContent = state.drawn.length ? `🎲 Estrai · ultimo: ${state.drawn[state.drawn.length - 1]}` : '🎲 Estrai';
+  }
+  try {
+    new IntersectionObserver(es => { drawVisible = es[0].isIntersecting; aggiornaFisso(); }).observe($('drawBtn'));
+    new MutationObserver(aggiornaFisso).observe($('drawBtn'), { attributes: true });
+  } catch (e) {}
+  $('estraiFissoBtn').onclick = () => $('drawBtn').click();
   function wizOpen(daSola) {
     W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
     wizDefaults(kids() ? 'bambini' : 'adulti');
