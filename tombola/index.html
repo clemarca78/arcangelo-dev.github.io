@@ -85,12 +85,21 @@ select { font: inherit; background: var(--bg); color: var(--text); border: 1px s
 
 .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
 .board div {
-  aspect-ratio: 1.15; display: grid; place-items: center; border-radius: 8px;
-  background: rgba(255,255,255,.04); color: var(--muted); font-weight: 600; font-size: clamp(.7rem, 2.2vw, 1.05rem);
-  transition: background .3s, color .3s;
+  aspect-ratio: 1.15; display: grid; place-items: center; border-radius: 8px; position: relative;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); color: #7c8aa3; font-weight: 600; font-size: clamp(.7rem, 2.2vw, 1.05rem);
+  transition: background .3s, color .3s, transform .3s;
 }
-.board div.out { background: var(--gold); color: #1e1b4b; font-weight: 800; }
-.board div.last { outline: 3px solid var(--pink); outline-offset: 1px; }
+/* uscito: giallo pieno e ben leggibile; ultimo uscito: bianco con anello rosa che pulsa; da uscire: spento */
+.board div.out { background: var(--gold); border-color: #d99a06; color: #1e1b4b; font-weight: 800; }
+.board div.last, .board.sezb div.last { background: #fff; border-color: var(--pink); color: #be185d; font-weight: 800; outline: 3px solid var(--pink); outline-offset: 1px; transform: scale(1.14); z-index: 1; box-shadow: 0 0 16px rgba(236,72,153,.85); animation: ultimoPulsa 1.3s ease-in-out infinite; }
+@keyframes ultimoPulsa { 50% { box-shadow: 0 0 26px rgba(236,72,153,1); transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .board div.last { animation: none; } }
+.legenda { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 14px; height: 14px; border-radius: 4px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
+.legenda i.out { background: var(--gold); border-color: #d99a06; }
+.legenda i.last { background: #fff; border: 2px solid var(--pink); box-shadow: 0 0 6px rgba(236,72,153,.8); }
+body.lim .legenda { display: none; }
 
 .board.sezb div[data-n] { position: relative; }
 .board.sezb div.sl { border-left: 3px solid rgba(255,255,255,.6); }
@@ -143,14 +152,24 @@ body:not(.player) .prize.locked:not(.won)::after { content: '🔒 prima ' attr(d
 .kids .grid div { font-size: 2rem; border-radius: 14px; background: #fff; border: 3px solid #fbbf24; cursor: pointer; user-select: none; }
 .kids .grid div.hit { background: var(--pink); border-color: #be185d; }
 .kids .card { background: linear-gradient(160deg, #fde68a, #fbcfe8); border-radius: 18px; }
-.kids .card h3 { font-size: 1.05rem; }
+.kids .card h3 { font-size: 1.25rem; }
 .kids .cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .kids .ball { width: 180px; height: 180px; font-size: 5.5rem; }
 .kids .info .words { font-size: 2.2rem; }
 .kids .info .dec { font-size: 1.15rem; }
 .kids .info .smorf { font-size: 1.45rem; }
 .kids .info .smorf b { font-size: 2.6rem; }
-.kids .board div { font-size: clamp(.9rem, 3vw, 1.5rem); }
+.kids .board div { font-size: clamp(1.05rem, 3.8vw, 1.8rem); }
+.kids .hint { font-size: 1rem; }
+.kids .opts { font-size: 1.1rem; }
+.kids button { font-size: 1.1rem; }
+.kids .history span { width: 46px; height: 46px; font-size: 1.15rem; }
+.kids .prize { font-size: 1.05rem; padding: 14px 10px; }
+.kids .prize b { font-size: 1.35rem; }
+.kids #log { font-size: 1.1rem; }
+.kids .themecredit-box { font-size: .95rem; }
+.kids .legenda { font-size: 1rem; }
+.kids .altre-opz summary { font-size: 1.05rem; }
 .shake { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .only-kids { display: none; }
@@ -549,6 +568,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <button id="sezNew" title="Passa il tabellone a un altro gestore">🔄 Cambia gestore</button>
       </div>
       <div class="board" id="board"></div>
+      <div class="legenda"><span><i></i> da uscire</span><span><i class="out"></i> uscito</span><span><i class="last"></i> ultimo</span></div>
       <div class="sezinfo" id="sezInfo" hidden></div>
       <div class="gwin" id="gwin" hidden></div>
     </div>
@@ -1423,7 +1443,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bc';
+  const VERSION = '26.11.2026-bd';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
