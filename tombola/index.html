@@ -1443,7 +1443,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-be';
+  const VERSION = '26.11.2026-bf';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1949,9 +1949,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Riempie un menu di temi: prima le voci fisse, poi i temi raggruppati per categoria.
   function fillGrouped(sel, top, themes) {
     sel.innerHTML = '';
+    // In cima i temi consigliati (i proverbi Ginosini): così, anche se sono quelli selezionati, si vede che sotto ce ne sono altri.
+    const consigliati = themes.filter(t => /^ginosa/.test(t.key));
+    if (consigliati.length) {
+      const g = document.createElement('optgroup'); g.label = '⭐ Consigliato';
+      consigliati.forEach(t => { const o = document.createElement('option'); o.value = t.key; o.textContent = t.icon + ' ' + t.name; g.appendChild(o); });
+      sel.appendChild(g);
+    }
     top.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
     TombolaTemi.CATEGORIES.forEach(cat => {
-      const list = themes.filter(t => t.cat === cat); if (!list.length) return;
+      const list = themes.filter(t => t.cat === cat && !/^ginosa/.test(t.key)); if (!list.length) return;
       const g = document.createElement('optgroup'); g.label = cat;
       list.forEach(t => { const o = document.createElement('option'); o.value = t.key; o.textContent = t.icon + ' ' + t.name; g.appendChild(o); });
       sel.appendChild(g);
@@ -2342,7 +2349,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('lim', 'no', '🙅 No, basta lo schermo di questo dispositivo', '')
         + '</div>';
     } else if (st === 'tema') {
-      h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
+      h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere. Toccando il menu trovi tutti gli altri temi, anche per le materie della scuola.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
         + `<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`;
     } else {
       const nome = { screen: 'Un solo schermo', paper: 'Cartelle di carta', devices: 'Ogni giocatore col proprio dispositivo', mixed: 'Carta e dispositivi' }[W.play];
