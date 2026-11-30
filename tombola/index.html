@@ -56,7 +56,7 @@ header { display: flex; justify-content: space-between; align-items: center; fle
 @keyframes pop { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
 
 .info { min-height: 74px; margin-bottom: 12px; }
-.themecredit { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+.themecredit { margin: 4px 0 0; font-size: .78rem; color: var(--muted); white-space: pre-line; }
 .themecredit-box { margin: -2px 0 10px; font-size: .78rem; color: var(--muted); }
 .themecredit-box[hidden] { display: none; }
 .themecredit-box summary { cursor: pointer; }
@@ -1030,8 +1030,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const base = k ? TombolaTemi.credit(k) : '';
     if (!base || (k !== 'ginosa' && k !== 'ginosa-bambini')) return base;
     const nomi = LETTORI_GINOSA.filter(l => [...AUDIO_GINOSA].some(id => id >= l[1] && id <= l[2])).map(l => l[0]);
-    if (!nomi.length) return base;
-    return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)';
+    const dedica = '\nUn pensiero per i genitori dell\'autore, Teresa Ardito e Cosimo Clemente.';
+    if (!nomi.length) return base + dedica;
+    return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)' + dedica;
   }
   const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3';
   let voiceAudio = null;
@@ -1469,7 +1470,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-bo';
+  const VERSION = '26.11.2026-bp';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
