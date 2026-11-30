@@ -263,11 +263,11 @@ body.lim #saveNote, body.lim #storeWarn, body.lim #setupBox { display: none !imp
 .aiuto { flex: none; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: .8rem; font-weight: 700; line-height: 1; color: var(--accent); background: transparent; border: 1px solid var(--accent); }
 .aiuto:hover { background: rgba(56,189,248,.15); }
 .kids .aiuto { width: 30px; height: 30px; font-size: 1rem; }
-#aiutoSheet { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
-#aiutoSheet[hidden] { display: none; }
-#aiutoSheet .aiuto-box { width: min(100%, 560px); background: #121b31; border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
-#aiutoSheet b { font-size: 1.15rem; }
-#aiutoSheet p { color: var(--muted); line-height: 1.5; font-size: 1rem; }
+#aiutoSheet, #esciSheet { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
+#aiutoSheet[hidden], #esciSheet[hidden] { display: none; }
+#aiutoSheet .aiuto-box, #esciSheet .aiuto-box { width: min(100%, 560px); background: #121b31; border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+#aiutoSheet b, #esciSheet b { font-size: 1.15rem; }
+#aiutoSheet p, #esciSheet p { color: var(--muted); line-height: 1.5; font-size: 1rem; }
 #wizard { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; overflow: auto; background-color: var(--bg); background-image: radial-gradient(at 0% 0%, rgba(56,189,248,.15), transparent 50%), radial-gradient(at 100% 0%, rgba(168,85,247,.15), transparent 50%); }
 .wiz-card.ciao { background: none; border: 0; text-align: center; }
 #wizard[hidden] { display: none; }
@@ -378,6 +378,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <body>
 <div id="ultimoFisso" hidden aria-live="polite"></div>
 <div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
+<div id="esciSheet" role="dialog" aria-modal="true" hidden><div class="aiuto-box"><b>Vuoi uscire dalla partita?</b><p>Le tue cartelle verranno tolte.</p><button type="button" class="primary" id="esciSi">🚪 Esci dalla partita</button><button type="button" id="esciOrg">🎲 Esci e organizza la mia partita</button><button type="button" id="esciNo">Resto in partita</button></div></div>
 <div id="aiutoSheet" role="dialog" aria-modal="true" hidden><div class="aiuto-box"><b id="aiutoTit"></b><p id="aiutoTxt"></p><button type="button" class="primary" id="aiutoOk">Ho capito</button></div></div>
 <div id="festa" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -572,6 +573,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <details class="altre-opz">
           <summary>⚙️ Altre opzioni</summary>
           <div class="opts-in">
+            <button type="button" id="organizzaBtn" class="esci-only" title="Apre una nuova scheda per preparare una partita tua, senza lasciare questa">🎲 Organizza una partita tua</button>
             <span class="opz"><label><input type="checkbox" id="smorfia" checked> Smorfia</label><button type="button" class="aiuto" data-k="smorfia" aria-label="Spiegazione: Smorfia">?</button></span>
             <span class="opz host-only"><label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label><button type="button" class="aiuto host-only" data-k="anim" aria-label="Spiegazione: Animazione">?</button></span>
             <span class="opz host-only"><label class="host-only">Estrae
@@ -1508,7 +1510,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dl';
+  const VERSION = '26.11.2026-dm';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -2301,16 +2303,28 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('animOn').onchange = () => { state.drawAnim = $('animOn').checked; save(); };
   $('speak').addEventListener('change', () => { if ($('speak').checked) provaVoce(); });
   // Il giocatore esce: avvisa chi estrae (le sue cartelle non contano più), cancella i dati di questa stanza e torna alla pagina iniziale.
-  $('esciBtn').onclick = () => {
-    if (!confirm('Vuoi uscire dalla partita? Le tue cartelle verranno tolte.')) return;
-    esciOra = true; clearTimeout(retryT);
+  function urlIniziale(extra) {
+    const q = []; ['peerhost', 'peerport', 'peersecure'].forEach(k => { if (Q.get(k)) q.push(`${k}=${encodeURIComponent(Q.get(k))}`); });
+    if (extra) q.push(extra);
+    return location.pathname + (q.length ? '?' + q.join('&') : '');
+  }
+  function lasciaStanza(organizza) {
+    $('esciSheet').hidden = true; esciOra = true; clearTimeout(retryT);
     send({ t: 'bye' });
     setTimeout(() => {
       try { localStorage.removeItem(KEY); localStorage.removeItem('tombola-ultima-stanza'); } catch (e) {}
       try { if (hostConn) hostConn.close(); } catch (e) {}
-      location.href = location.pathname;
+      location.href = urlIniziale(organizza ? 'guida=1' : '');
     }, 400);
-  };
+  }
+  $('esciBtn').onclick = () => { $('esciSheet').hidden = false; $('esciSi').focus({ preventScroll: true }); };
+  $('esciSi').onclick = () => lasciaStanza(false);
+  $('esciOrg').onclick = () => lasciaStanza(true);
+  $('esciNo').onclick = () => { $('esciSheet').hidden = true; };
+  $('esciSheet').addEventListener('click', ev => { if (ev.target === $('esciSheet')) $('esciSheet').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('esciSheet').hidden) $('esciSheet').hidden = true; });
+  // «Organizza una partita tua»: apre la pagina iniziale in un'altra scheda, senza lasciare la partita in cui si gioca
+  $('organizzaBtn').onclick = () => { window.open(urlIniziale('guida=1'), '_blank'); };
   $('drawerSel').onchange = () => { state.drawer = $('drawerSel').value; save(); };
 
   // ---------- i miei temi ----------
@@ -2697,7 +2711,10 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     renderRoom();
     if (state.room) openRoom(state.room.code, 0);
     showRejoin();
-    if (!state.drawn.length && !guidaVista() && !Q.get('v')) wizOpen(true);   // senza una partita in corso: pagina iniziale con il solo «Giochiamo!»
+    if (Q.get('guida') === '1' || (!state.drawn.length && !guidaVista() && !Q.get('v'))) {   // senza una partita in corso (o su richiesta): pagina iniziale con il solo «Giochiamo!»
+      wizOpen(true);
+      if (Q.get('guida')) { try { history.replaceState(null, '', urlIniziale('')); } catch (e) {} }
+    }
   }
   // Link dal QR di una cartella (?v=CODICE) aperto sul dispositivo di chi estrae: controlla subito i premi
   if (!isPlayer && Q.get('v')) {
