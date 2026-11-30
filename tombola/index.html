@@ -91,6 +91,7 @@ select { font: inherit; background: var(--bg); color: var(--text); border: 1px s
 .altre-opz { width: 100%; text-align: center; }
 .altre-opz summary { cursor: pointer; color: var(--accent); }
 .altre-opz .opts-in { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.altre-opz .opz { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 #estraiFisso { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 24px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 55%, transparent); }
 #estraiFisso button { width: 100%; font-size: 1.3rem; padding: 14px; }
 @media (max-width: 700px) { #estraiFisso:not([hidden]) { display: block; } body.estrai-fisso { padding-bottom: 96px; } }
@@ -563,18 +564,18 @@ details summary { cursor: pointer; font-weight: 600; }
         <details class="altre-opz">
           <summary>⚙️ Altre opzioni</summary>
           <div class="opts-in">
-            <label><input type="checkbox" id="smorfia" checked> Smorfia</label><button type="button" class="aiuto" data-k="smorfia" aria-label="Spiegazione: Smorfia">?</button>
-            <label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label><button type="button" class="aiuto host-only" data-k="anim" aria-label="Spiegazione: Animazione">?</button>
-            <label class="host-only">Estrae
+            <span class="opz"><label><input type="checkbox" id="smorfia" checked> Smorfia</label><button type="button" class="aiuto" data-k="smorfia" aria-label="Spiegazione: Smorfia">?</button></span>
+            <span class="opz host-only"><label class="host-only"><input type="checkbox" id="animOn"> 🎬 Animazione</label><button type="button" class="aiuto host-only" data-k="anim" aria-label="Spiegazione: Animazione">?</button></span>
+            <span class="opz host-only"><label class="host-only">Estrae
               <select id="drawerSel"></select>
-            </label><button type="button" class="aiuto host-only" data-k="estrae" aria-label="Spiegazione: Chi estrae">?</button>
-            <label class="host-only">Ritmo
+            </label><button type="button" class="aiuto host-only" data-k="estrae" aria-label="Spiegazione: Chi estrae">?</button></span>
+            <span class="opz host-only"><label class="host-only">Ritmo
               <select id="speed" title="Pausa tra un numero e l'altro: il numero successivo aspetta comunque che la voce abbia finito di leggere">
                 <option value="2500">Veloce</option>
                 <option value="5000" selected>Normale</option>
                 <option value="8000">Lento</option>
               </select>
-            </label><button type="button" class="aiuto host-only" data-k="ritmo" aria-label="Spiegazione: Ritmo">?</button>
+            </label><button type="button" class="aiuto host-only" data-k="ritmo" aria-label="Spiegazione: Ritmo">?</button></span>
           </div>
         </details>
       </div>
@@ -1486,7 +1487,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dc';
+  const VERSION = '26.11.2026-dd';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
