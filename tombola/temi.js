@@ -1228,7 +1228,7 @@
       ["🎣", "A mar avandat non ge scenn a pescà"],
       ["🌅", "Ci vuò frecà u vescin ialzt prest la matin"],
       ["🍈", "Quann ammatur la fic u melon s' appic"],
-      ["👬", "Ci Giacobb l sapev 'mmienz a ddo fratr non z mettev"],
+      ["👬", "Ci Giacobb l sapev 'mmienz a ddo fratr non z mettev", "Se Giacobbe l'avesse saputo, in mezzo a due fratelli non si sarebbe messo: tra due fratelli, o due persone molto legate, è meglio non intromettersi nei litigi, anche a fin di bene, perché si rischia di finire nel mezzo e di pagare colpe che non sono proprie"],
       ["❄️", "Gennar sicc massar ricc"],
       ["🌾", "A mal metetor l vè stritt u petterral", "Il cattivo mietitore dice che è colpa del grembiule (gli va stretto): chi non vuole lavorare trova scuse"],
       ["🎶", "Astip la zampogn che quann abbesogn"],
