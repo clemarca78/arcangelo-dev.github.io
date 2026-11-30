@@ -82,6 +82,10 @@ html[data-testo="-1"] { font-size: 90%; }
 html[data-testo="1"] { font-size: 112.5%; }
 html[data-testo="2"] { font-size: 125%; }
 .testo-ctl { display: inline-flex; gap: 4px; }
+#fineScelta[hidden] { display: none; }
+.esci-only { display: none; padding: 6px 10px; font-size: .95rem; }
+body.player:not(.lim) .esci-only { display: inline-block; }
+.plist .togli { margin-left: 8px; padding: 2px 8px; font-size: .8rem; min-height: 0; }
 .testo-ctl button { padding: 6px 10px; font-size: .95rem; }
 button.primary { background: linear-gradient(135deg, var(--accent), var(--purple)); border: 0; font-size: 1.1rem; padding: 12px 26px; }
 button:disabled { opacity: .45; cursor: not-allowed; }
@@ -425,7 +429,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <select id="colsSel"><option value="3">3 (ambo, terno)</option><option value="4">4 (fino a quaterna)</option><option value="5">5 (fino a cinquina)</option></select>
       </label>
     </div>
-    <div class="counter"><span id="netStatus"></span> <span id="counter"></span> <span class="testo-ctl"><button type="button" id="testoMeno" aria-label="Riduci il testo" title="Riduci il testo">A−</button><button type="button" id="testoPiu" aria-label="Ingrandisci il testo" title="Ingrandisci il testo">A+</button></span></div>
+    <div class="counter"><span id="netStatus"></span> <span id="counter"></span> <button type="button" id="esciBtn" class="esci-only" title="Esci dalla partita: le tue cartelle vengono tolte">🚪 Esci</button> <span class="testo-ctl"><button type="button" id="testoMeno" aria-label="Riduci il testo" title="Riduci il testo">A−</button><button type="button" id="testoPiu" aria-label="Ingrandisci il testo" title="Ingrandisci il testo">A+</button></span></div>
   </header>
 
   <div class="warn" id="storeWarn" hidden>⚠️ Questo browser non permette di salvare i dati (forse stai usando la navigazione privata, oppure i dati del sito sono bloccati o la memoria è piena). La partita non verrà ricordata: se ricarichi o chiudi la pagina andrà persa.</div>
@@ -555,6 +559,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <p class="hint" style="margin-top:6px">Stai usando l'<b>urna fisica</b>: i pulsanti Estrai e Auto sono nascosti. <button id="urnBack" style="padding:4px 10px">🎰 Estrai con l'app</button></p>
       </div>
       <div class="fine" id="fine" hidden></div>
+      <div class="row host-only" id="fineScelta" hidden style="justify-content:center"><button class="primary" id="fineAltra">🔁 Un'altra partita</button><button id="fineChiudi">🚪 Chiudi la stanza</button></div>
       <div class="btns">
         <button class="primary host-only" id="drawBtn">Estrai</button>
         <button class="host-only" id="autoBtn">▶ Auto</button>
@@ -782,7 +787,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
-  const PG = { open: false, step: 1, voce: 'no', auto: 'no' };   // mini-guida del giocatore
+  const PG = { open: false, step: 1, voce: 'no', auto: 'no' };
+  let esciOra = false;   // il giocatore è uscito (o è stato tolto): niente più riconnessioni automatiche   // mini-guida del giocatore
   let offlinePronto = false, installEvt = null;
   let ballVisible = true;   // la pallina dell'estrazione è visibile nello schermo? (per quella fissa dei giocatori)
   let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
@@ -1309,6 +1315,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     aggiornaFisso();
     $('urnNum').disabled = $('urnAdd').disabled = fine;
     $('fine').hidden = !fine; $('fine').textContent = fine ? finePerche() : '';
+    $('fineScelta').hidden = !(fine && !isPlayer && state.room);
 
     $('board').innerHTML = '';
     const sez = sezioniOn();
@@ -1470,6 +1477,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
 
   $('drawBtn').onclick = draw;
   $('autoBtn').onclick = toggleAuto;
+  $('fineAltra').onclick = () => reset();
+  $('fineChiudi').onclick = () => closeRoom();
   $('resetBtn').onclick = () => { if (!state.drawn.length || confirm('Iniziare una nuova partita?')) reset(); };
   $('newCards').onclick = () => { makeCards(); save(); render(); };
   $('nCards').onchange = () => { makeCards(); save(); render(); };
@@ -1499,7 +1508,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dj';
+  const VERSION = '26.11.2026-dl';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1555,6 +1564,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     c.on('data', m => { try { hostMsg(c, m); } catch (e) {} });
     c.on('close', () => { if (c.token && conns[c.token] === c) { delete conns[c.token]; renderRoom(); } });
   }
+  // Toglie un giocatore dalla stanza (se n'è andato lui, o lo toglie chi estrae): le sue cartelle non contano più per i premi.
+  function rimuoviGiocatore(token, motivo) {
+    const R = state.room; if (!R || !R.players[token]) return;
+    const nome = R.players[token].name;
+    delete R.players[token];
+    const c = conns[token];
+    if (c) { try { c.send({ t: 'removed', why: motivo }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 300); delete conns[token]; }
+    log(motivo === 'bye' ? `🚪 ${nome} ha lasciato la partita` : `🚪 ${nome} è stato tolto dalla stanza`);
+    save(); renderRoom(); render(); broadcast();
+  }
   function hostMsg(c, m) {
     if (!m || !state.room) return;
     if (m.t === 'join') {
@@ -1575,6 +1594,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       P[token].name = name; c.token = token;
       if (conns[token] && conns[token] !== c) { try { conns[token].close(); } catch (e) {} }
       conns[token] = c; save(); renderRoom(); sendTo(token, snapshot(token));
+    } else if (m.t === 'bye' && c.token) {
+      rimuoviGiocatore(c.token, 'bye');
     } else if (m.t === 'claim' && c.token) {
       claim(c.token, +m.prize, +m.card);
     } else if (m.t === 'cards' && c.token) {
@@ -1636,7 +1657,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function closeRoom() {
     if (!confirm('Chiudere la stanza? I giocatori verranno scollegati.')) return false;
-    broadcastMsg({ t: 'closed' });
+    broadcastMsg({ t: 'closed', fine: finita() });
     Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
     Object.keys(conns).forEach(k => delete conns[k]);
     try { peer.destroy(); } catch (e) {}
@@ -1715,7 +1736,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (roomError) right.append(el('div', 'err', roomError));
     const list = el('div', 'plist');
     if (!players.length) list.append(el('p', 'hint', 'In attesa dei giocatori… fai scansionare il QR o condividi il codice.'));
-    players.forEach(([t, p]) => { const d = el('div'); d.append(el('span', 'dot' + (conns[t] && conns[t].open ? ' on' : '')), `${p.name} · ${p.cards.length} ${p.cards.length === 1 ? 'cartella' : 'cartelle'}`); list.appendChild(d); });
+    players.forEach(([t, p]) => { const d = el('div'); d.append(el('span', 'dot' + (conns[t] && conns[t].open ? ' on' : '')), `${p.name} · ${p.cards.length} ${p.cards.length === 1 ? 'cartella' : 'cartelle'}`);
+      const tg = el('button', 'togli', '✕ Togli'); tg.type = 'button'; tg.title = 'Toglie questo giocatore dalla stanza: le sue cartelle non contano più'; tg.onclick = () => { if (confirm(`Togliere ${p.name} dalla stanza? Le sue cartelle non contano più.`)) rimuoviGiocatore(t, 'tolto'); };
+      d.append(tg); list.appendChild(d); });
     right.append(list);
     wrap.append(left, right); box.append(wrap);
   }
@@ -1724,9 +1747,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function send(m) { if (hostConn && hostConn.open) { try { hostConn.send(m); } catch (e) {} } }
   let lastRx = 0, pingSeen = false;
   function playerRetry(msg) {
+    if (esciOra) return;
     setStatus('🔴 ' + msg); clearTimeout(retryT); retryT = setTimeout(playerConnect, 4000);
   }
   function playerConnect() {
+    if (esciOra) return;
     clearTimeout(retryT); lastRx = Date.now();
     if (typeof Peer === 'undefined') { setStatus('🔴 Libreria di rete non caricata'); return; }
     setStatus('Connessione…');
@@ -1776,7 +1801,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       if (fresh) { if (animCorrente) animCorrente.rivela(m.drawn[m.drawn.length - 1]); say(m.drawn[m.drawn.length - 1]); }
     } else if (m.t === 'anim') { playDrawAnimation(null, m.who); }
     else if (m.t === 'toast') { toast(m.text); log(m.text, true); }
-    else if (m.t === 'closed') { setStatus('⚪ La stanza è stata chiusa'); clearTimeout(retryT); hostConn = null; }
+    else if (m.t === 'closed') { setStatus(m.fine ? '⚪ Partita finita: grazie per aver giocato!' : '⚪ La stanza è stata chiusa'); if (m.fine) toast('Partita finita: grazie per aver giocato!'); clearTimeout(retryT); hostConn = null; }
+    else if (m.t === 'removed') { setStatus(m.why === 'bye' ? '⚪ Sei uscito dalla partita' : '⚪ Chi estrae ti ha tolto dalla stanza'); clearTimeout(retryT); hostConn = null; esciOra = true; }
     else if (m.t === 'full') { setStatus('La stanza è piena'); }
   }
   // Se poco fa questo dispositivo era in una stanza come giocatore ma ora si è aperta la pagina normale (tasto Home, preferiti…),
@@ -2274,6 +2300,17 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   $('animOn').onchange = () => { state.drawAnim = $('animOn').checked; save(); };
   $('speak').addEventListener('change', () => { if ($('speak').checked) provaVoce(); });
+  // Il giocatore esce: avvisa chi estrae (le sue cartelle non contano più), cancella i dati di questa stanza e torna alla pagina iniziale.
+  $('esciBtn').onclick = () => {
+    if (!confirm('Vuoi uscire dalla partita? Le tue cartelle verranno tolte.')) return;
+    esciOra = true; clearTimeout(retryT);
+    send({ t: 'bye' });
+    setTimeout(() => {
+      try { localStorage.removeItem(KEY); localStorage.removeItem('tombola-ultima-stanza'); } catch (e) {}
+      try { if (hostConn) hostConn.close(); } catch (e) {}
+      location.href = location.pathname;
+    }, 400);
+  };
   $('drawerSel').onchange = () => { state.drawer = $('drawerSel').value; save(); };
 
   // ---------- i miei temi ----------
