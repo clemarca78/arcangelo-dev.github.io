@@ -1423,7 +1423,7 @@
       ["💰", "Téne na mane c'asìgge e l'alde che no pajà", "Ha una mano per esigere e l'altra per non pagare"],
       ["🩺", "Spisse u malàte uarìsce e u miédeche möre", "Spesso il malato guarisce e il medico muore"],
       ["🌱", "Quànne u père jé ammatüre chète senza turcetüre", "Quando la pera è matura cade senza che la si torca"],
-      ["🍉", "Ó tiémbe de le melüne u curtiédde sèrv'ó patrüne", "Quando è il periodo di angurie e meloni il coltello serve al padrone"],
+      ["🍉", "Ó tiémbe de le melüne u curtiédde sèrv'ó patrüne", "Quando è il periodo di angurie e meloni il coltello serve al padrone. In senso figurato si usa quando c'è in ballo qualcosa di delicato, redditizio o appetibile: non conviene lasciare il «coltello» in mano a chiunque, né mollare il controllo, perché in certi momenti chi ha la responsabilità deve tenere saldamente le redini della situazione"],
       ["🗣️", "Chiàne chiàne se vè lundàne", "Piano piano si va lontano"],
       ["🗣️", "U marìte prebbòne la megghiére despòne", "Il marito propone, la moglie dispone"],
       ["⚰️", "Tütte nàscene chiangénne e nesciüne möre redénne", "Tutti nascono piangendo e nessuno muore ridendo"],
