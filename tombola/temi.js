@@ -1464,7 +1464,7 @@
       ["⏩", "Quan tu sciev i jà venev", "Quando tu andavi io già venivo: si dice di qualcosa che ho fatto io da tempo, prima di te, e quindi sono molti passi avanti"],
       ["🐄", "Quann la vacc non manje cu voje o ha mangiat o ha manja poi", "Quando la vacca non mangia col bue, o ha già mangiato o mangerà dopo: quando la moglie non mangia con il marito (in senso di rapporti) o ha già avuto rapporti o ne avrà dopo"],
       ["👑", "È la regin e ten abbsuogn du vcin", "Anche la regina ha bisogno del vicino: anche i pezzi grossi hanno bisogno delle persone più umili"],
-      ["🐖", "Stacc u puorc a ci vediamo jacchie a naldu puorc", "Se lasci libero un maiale, va a trovare un altro maiale: i simili si attraggono"],
+      ["🐖", "Stacc u puorc a ci ve jacchie? a naldu puorc", "Se lasci libero un maiale, va a trovare un altro maiale: i simili si attraggono"],
       ["💞", "Ci s pigghje s'assumigghje", "Chi si sposa lo fa perché l'altro gli assomiglia di carattere: i simili si attraggono"],
       ["🌾", "Quann u podc s vedd ind a farin se credev mulnar", "Quando la pulce si vede in mezzo alla farina si crede mugnaio: quando le persone si trovano in mezzo a tanto benessere si credono ricche e propense a spendere"],
       ["🐴", "Cient nient' accdern u ciucc", "Cento niente ammazzarono l'asino: si dice di chi ha voluto strafare caricando di lavoro l'asino; la legna che portava era poca e, aggiungendone ancora un po' (poca roba, quindi niente), l'asino morì"],
