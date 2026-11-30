@@ -967,6 +967,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     assignPhrase(n);
     if (state.drawn.length === 1) trackStart();
     say(n);
+    vocePending.clear();
+    if (state.room) { Object.entries(conns).forEach(([t, c]) => { if (c && c.open && c.voceOn && !t.startsWith('v:')) vocePending.add(t); }); vocePendingUntil = Date.now() + 20000; }
     checkPrizes();
     if (autoPrizesOn()) autoAwardRoom();
     save(); render(true); broadcast();
@@ -1084,13 +1086,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       stopVoice();
       const my = ++voiceGen;
       voiceLeft = q.length;
-      const finito = () => { if (my !== voiceGen) return; voiceLeft = Math.max(0, voiceLeft - 1); if (!voiceLeft) { voiceEnd = Date.now(); clearTimeout(voiceFail); } };
+      const finito = () => { if (my !== voiceGen) return; voiceLeft = Math.max(0, voiceLeft - 1); if (!voiceLeft) { voiceEnd = Date.now(); segnalaFineVoce(); clearTimeout(voiceFail); } };
       const attesa = 3000 + q.reduce((n, x) => n + x[0].length, 0) * 110, t0 = Date.now();   // durata stimata + margine
       // Se il browser non avvisa la fine non blocca l'Auto: ma se sta ancora parlando aspetta, per non tagliare la lettura.
       const guardia = () => {
         if (my !== voiceGen) return;
         const parla = (speechSynthesis.speaking || speechSynthesis.pending) && Date.now() - t0 < 60000;
-        if (parla) voiceFail = setTimeout(guardia, 1500); else { voiceLeft = 0; voiceEnd = Date.now(); }
+        if (parla) voiceFail = setTimeout(guardia, 1500); else { voiceLeft = 0; voiceEnd = Date.now(); segnalaFineVoce(); }
       };
       voiceFail = setTimeout(guardia, attesa);
       q.forEach(([txt, lang]) => {
@@ -1109,7 +1111,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const dopo = [];                                                                // con la voce registrata la traduzione in italiano si legge solo a schermo, non con il sintetizzatore
       const ripiego = spezza(TombolaTemi.speakable(en.sp || en.it));                  // se manca l'audio: legge il testo
       voiceLeft = 2 + dopo.length;
-      const finito = () => { if (my !== voiceGen) return; voiceLeft = Math.max(0, voiceLeft - 1); if (!voiceLeft) { voiceEnd = Date.now(); clearTimeout(voiceFail); } };
+      const finito = () => { if (my !== voiceGen) return; voiceLeft = Math.max(0, voiceLeft - 1); if (!voiceLeft) { voiceEnd = Date.now(); segnalaFineVoce(); clearTimeout(voiceFail); } };
       const parlaResto = lista => lista.forEach(c => { const u = new SpeechSynthesisUtterance(c); u.lang = 'it-IT'; u.rate = kids() ? .85 : .95; u.onend = finito; u.onerror = finito; speechSynthesis.speak(u); });
       const audio = () => {
         if (my !== voiceGen) return;
@@ -1118,7 +1120,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
           if (fatto || my !== voiceGen) return; fatto = true; clearTimeout(voiceFail);
           if (!ok) voiceLeft += ripiego.length - dopo.length;      // ripiego: al posto della traduzione legge il testo
           finito(); parlaResto(ok ? dopo : ripiego);
-          if (!(ok ? dopo : ripiego).length) { voiceLeft = 0; voiceEnd = Date.now(); }
+          if (!(ok ? dopo : ripiego).length) { voiceLeft = 0; voiceEnd = Date.now(); segnalaFineVoce(); }
         };
         try {
           if (!voiceAudio) voiceAudio = new Audio();
@@ -1155,7 +1157,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // La lettura della voce: l'estrazione automatica aspetta che finisca (e una breve pausa) prima del numero successivo.
   let voiceGen = 0, voiceLeft = 0, voiceEnd = 0, voiceFail = null;
   function stopVoice() { voiceGen++; voiceLeft = 0; clearTimeout(voiceFail); try { if (voiceAudio) voiceAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
-  const voiceBusy = () => voiceLeft > 0 || Date.now() - voiceEnd < 900;
+  // Con l'estrazione automatica chi estrae aspetta anche i dispositivi collegati che hanno la voce accesa: ognuno avvisa quando ha finito di leggere.
+  const vocePending = new Set(); let vocePendingUntil = 0;
+  const voiceBusy = () => voiceLeft > 0 || Date.now() - voiceEnd < 900 || (vocePending.size > 0 && Date.now() < vocePendingUntil);
+  function segnalaFineVoce() { if (isPlayer && hostConn) { try { send({ t: 'vocefine' }); } catch (e) {} } }
+  const voceAccesa = () => !!$('speak') && $('speak').checked && ('speechSynthesis' in window);
 
   // ---------- premi ----------
   // Ambo/terno/quaterna/cinquina valgono su una riga; tombola = tutta la cartella.
@@ -1458,7 +1464,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function reset(msg) {
     stopAuto();
-    stopVoice();
+    stopVoice(); vocePending.clear();
     state.drawn = []; state.won = {}; state.pmap = null; state.gen = (state.gen || 0) + 1; logLines.length = 0;
     // Ogni nuova partita riparte dal tema predefinito: i proverbi ginosini.
     if (!isPlayer) { state.adultMode = 'ginosa'; state.aTheme = ''; state.themeMode = 'ginosa-bambini'; state.sTheme = ''; }
@@ -1510,7 +1516,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dm';
+  const VERSION = '26.11.2026-dn';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1564,7 +1570,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function onConn(c) {
     c.on('data', m => { try { hostMsg(c, m); } catch (e) {} });
-    c.on('close', () => { if (c.token && conns[c.token] === c) { delete conns[c.token]; renderRoom(); } });
+    c.on('close', () => { if (c.token && conns[c.token] === c) { delete conns[c.token]; vocePending.delete(c.token); renderRoom(); } });
   }
   // Toglie un giocatore dalla stanza (se n'è andato lui, o lo toglie chi estrae): le sue cartelle non contano più per i premi.
   function rimuoviGiocatore(token, motivo) {
@@ -1596,6 +1602,10 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       P[token].name = name; c.token = token;
       if (conns[token] && conns[token] !== c) { try { conns[token].close(); } catch (e) {} }
       conns[token] = c; save(); renderRoom(); sendTo(token, snapshot(token));
+    } else if (m.t === 'voce' && c.token) {
+      c.voceOn = !!m.on; if (!c.voceOn) vocePending.delete(c.token);
+    } else if (m.t === 'vocefine' && c.token) {
+      vocePending.delete(c.token);
     } else if (m.t === 'bye' && c.token) {
       rimuoviGiocatore(c.token, 'bye');
     } else if (m.t === 'claim' && c.token) {
@@ -1761,7 +1771,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const pr = peer = new Peer(PEER_OPTS);
     pr.on('open', () => {
       const c = hostConn = pr.connect(PREFIX + ROOM_CODE, { reliable: true, serialization: 'json' });
-      c.on('open', () => c.send({ t: 'join', token: state.token, name: state.pname, viewer: LIM_VIEW }));
+      c.on('open', () => { c.send({ t: 'join', token: state.token, name: state.pname, viewer: LIM_VIEW }); c.send({ t: 'voce', on: voceAccesa() }); });
       c.on('data', playerMsg);
       c.on('close', () => { if (hostConn === c) playerRetry('Connessione persa, riprovo…'); });
     });
@@ -1855,7 +1865,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // «Rileggi»: riascolta l'ultimo numero con il proverbio (anche con la voce vera) senza estrarne un altro.
   $('rileggiBtn').onclick = () => {
     const n = state.drawn[state.drawn.length - 1]; if (!n) return;
-    if (!$('speak').checked) { if (isPlayer) { $('speak').checked = true; } else { toast('Attiva «Voce» per riascoltare'); return; } }
+    if (!$('speak').checked) { if (isPlayer) { $('speak').checked = true; send({ t: 'voce', on: voceAccesa() }); } else { toast('Attiva «Voce» per riascoltare'); return; } }
     say(n);
   };
   // «A−» e «A+»: dimensione del testo in quattro misure (piccolo, normale, grande, molto grande), ricordata dal dispositivo.
@@ -1959,7 +1969,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       }
       if (PG.step === 2) PG.auto = (state.amChosen ? !!state.autoMark : state.mode === 'classic') ? 'si' : 'no';
       if (PG.step === 3) {      // applica le scelte: voce e segnatura automatica dei numeri
-        $('speak').checked = PG.voce === 'si'; if (PG.voce === 'si') provaVoce();
+        $('speak').checked = PG.voce === 'si'; if (PG.voce === 'si') provaVoce(); send({ t: 'voce', on: voceAccesa() });
         $('autoMark').checked = PG.auto === 'si'; $('autoMark').onchange();
       }
       PG.step++; pgRender();
@@ -2301,7 +2311,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     });
   }
   $('animOn').onchange = () => { state.drawAnim = $('animOn').checked; save(); };
-  $('speak').addEventListener('change', () => { if ($('speak').checked) provaVoce(); });
+  $('speak').addEventListener('change', () => { if ($('speak').checked) provaVoce(); if (isPlayer) send({ t: 'voce', on: voceAccesa() }); });
   // Il giocatore esce: avvisa chi estrae (le sue cartelle non contano più), cancella i dati di questa stanza e torna alla pagina iniziale.
   function urlIniziale(extra) {
     const q = []; ['peerhost', 'peerport', 'peersecure'].forEach(k => { if (Q.get(k)) q.push(`${k}=${encodeURIComponent(Q.get(k))}`); });
