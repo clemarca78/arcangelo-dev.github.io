@@ -782,7 +782,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ROOM_CODE = (Q.get('stanza') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const isPlayer = !!ROOM_CODE;
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
-  const PG = { open: false, step: 1 };   // mini-guida del giocatore
+  const PG = { open: false, step: 1, voce: 'no', auto: 'no' };   // mini-guida del giocatore
   let offlinePronto = false, installEvt = null;
   let ballVisible = true;   // la pallina dell'estrazione è visibile nello schermo? (per quella fissa dei giocatori)
   let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
@@ -1492,7 +1492,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dh';
+  const VERSION = '26.11.2026-di';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1876,7 +1876,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function pgRender() {
     if (!PG.open) return;
     const k = state.mode === 'kids', auto = !!state.autoPrizes;
-    let h = '<div class="wiz-dots">' + [1, 2, 3].map(i => `<i class="${i <= PG.step ? 'on' : ''}"></i>`).join('') + '</div>';
+    let h = '<div class="wiz-dots">' + [1, 2, 3, 4].map(i => `<i class="${i <= PG.step ? 'on' : ''}"></i>`).join('') + '</div>';
     if (PG.step === 1) {
       h += `<h3>Benvenuto! 👋</h3><p>Sei entrato nella stanza <b>${esc(ROOM_CODE)}</b>. Chi estrae i numeri ti vede con il nome che scrivi qui sotto. Puoi usare anche un nome di fantasia.</p>`
         + '<input type="text" id="pgName" maxlength="20" placeholder="Il tuo nome" autocomplete="off" style="padding:14px;font-size:1.15rem">'
@@ -1891,26 +1891,41 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
           + `<p style="text-align:center">${locked ? 'La partita è già iniziata: le cartelle non si possono più cambiare.' : 'Puoi prenderne fino a ' + mx + '.'}</p>`
           + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
       }
+    } else if (PG.step === 3) {
+      const o = (g, v, t, sub) => `<button type="button" data-pg="${g}" data-v="${v}" class="${PG[g] === v ? 'active' : ''}"><b>${t}</b><small>${sub}</small></button>`;
+      h += '<h3>Come vuoi giocare?</h3><b>🔊 Vuoi sentire la voce su questo dispositivo?</b><div class="seg">'
+        + o('voce', 'si', 'Sì, voglio sentire la voce', 'Ogni numero e la sua frase, letti da questo dispositivo')
+        + o('voce', 'no', 'No, basta lo schermo', 'Di solito la voce la fa già chi estrae i numeri')
+        + '</div><b>✅ Vuoi che l\'app segni i numeri automaticamente?</b><div class="seg">'
+        + o('auto', 'si', 'Sì, segna da sola', 'I numeri che escono si segnano sulle tue cartelle e i premi si calcolano da soli')
+        + o('auto', 'no', 'No, li segno io', 'Tocchi tu i numeri quando escono: utile per esercitarsi o per i bambini')
+        + '</div><div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
     } else {
       h += '<h3>Come si gioca</h3><div class="wiz-box"><ol class="wiz-steps">'
         + '<li>👀 <b>Chi estrae</b> dice i numeri: compaiono da soli sul tuo schermo, in alto.</li>'
-        + (k ? '<li>👆 Quando esce un numero che hai sulla cartella, <b>toccalo</b> per segnarlo.</li>'
+        + (PG.auto === 'no' ? '<li>👆 Quando esce un numero che hai sulla cartella, <b>toccalo</b> per segnarlo.</li>'
              : '<li>✅ I numeri che escono e che hai sulla cartella si <b>segnano da soli</b>. Se preferisci segnarli tu, togli la spunta a «Segna numeri automaticamente».</li>')
         + (auto ? '<li>🏆 I premi (ambo, terno, quaterna, cinquina, tombola) <b>arrivano da soli</b>: non devi fare niente.</li>'
                 : '<li>🏆 Quando fai ambo, terno, quaterna, cinquina o tombola, premi il pulsante <b>«📣»</b> sotto la cartella per avvisare chi estrae.</li>')
-        + '<li>🔊 Di solito la voce la fa chi estrae. Se vuoi sentirla anche qui, spunta «Voce» sotto la pallina.</li>'
+        + '<li>🔊 La voce si accende o si spegne con la casella «Voce» sotto la pallina.</li>'
         + '<li>📌 Non chiudere la pagina e non usare la navigazione privata: le tue cartelle restano su questo dispositivo.</li></ol></div>'
         + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgFine">Ho capito, giochiamo!</button></div>';
     }
     $('wizCard').classList.remove('ciao'); $('wizCard').innerHTML = h;
     if ($('pgName')) { $('pgName').value = state.pname || ''; $('pgName').onkeydown = e => { if (e.key === 'Enter') $('pgNext').click(); }; $('pgName').focus({ preventScroll: true }); }
     if ($('pgMeno')) $('pgMeno').onclick = () => send({ t: 'cards', n: state.cards.length - 1 });
+    $('wizCard').querySelectorAll('[data-pg]').forEach(b => { b.onclick = () => { PG[b.dataset.pg] = b.dataset.v; pgRender(); }; });
     if ($('pgPiu')) $('pgPiu').onclick = () => send({ t: 'cards', n: state.cards.length + 1 });
     if ($('pgNext')) $('pgNext').onclick = () => {
       if (PG.step === 1) {
         const n = ($('pgName').value || '').trim();
         if (!n) { $('pgName').focus(); toast('Scrivi il tuo nome'); return; }
         $('joinName').value = n; $('joinBtn').click();
+      }
+      if (PG.step === 2) PG.auto = (state.amChosen ? !!state.autoMark : state.mode === 'classic') ? 'si' : 'no';
+      if (PG.step === 3) {      // applica le scelte: voce e segnatura automatica dei numeri
+        $('speak').checked = PG.voce === 'si';
+        $('autoMark').checked = PG.auto === 'si'; $('autoMark').onchange();
       }
       PG.step++; pgRender();
     };
