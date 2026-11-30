@@ -1459,12 +1459,24 @@
       ["💰", "Pìgghie a credénze ca a pajà pö se pénze", "Compra a credito che a pagare poi si pensa"],
       ["🚪", "A ci pörte iàpre la pörte a ci non pörte före d'a pörte", "A chi porta apri la porta, a chi non porta fuori dalla porta"],
       ["⚰️", "Cè chiànt'amàre fasce la cattìve, téne u muôrte 'nnanze e pènz'o vive", "Che pianto amaro fa la vedova: ha davanti il morto, ma pensa al vivo"],
-      ["🌧️", "Jàrche a punénde de matìne l'acque jé vecìne", "Arcobaleno a ponente di mattina, la pioggia è vicina"]
+      ["🌧️", "Jàrche a punénde de matìne l'acque jé vecìne", "Arcobaleno a ponente di mattina, la pioggia è vicina"],
+      ["🌳", "Ret o appress m vien, diss u culumbr a u fic", "Appresso mi vieni, disse il fiorone al fico: ci sono conseguenze naturali per cui prima o poi tutti ci devono passare. Per esempio, chi si vanta di essere giovane davanti a un vecchio si sente rispondere che toccherà anche a lui"],
+      ["⏩", "Quan tu sciev i jà venev", "Quando tu andavi io già venivo: si dice di qualcosa che ho fatto io da tempo, prima di te, e quindi sono molti passi avanti"],
+      ["🐄", "Quann la vacc non manje cu voje o ha mangiat o ha manja poi", "Quando la vacca non mangia col bue, o ha già mangiato o mangerà dopo: quando la moglie non mangia con il marito (in senso di rapporti) o ha già avuto rapporti o ne avrà dopo"],
+      ["👑", "È la regin e ten abbsuogn du vcin", "Anche la regina ha bisogno del vicino: anche i pezzi grossi hanno bisogno delle persone più umili"],
+      ["🐖", "Stacc u puorc a ci vediamo jacchie a naldu puorc", "Se lasci libero un maiale, va a trovare un altro maiale: i simili si attraggono"],
+      ["💞", "Ci s pigghje s'assumigghje", "Chi si sposa lo fa perché l'altro gli assomiglia di carattere: i simili si attraggono"],
+      ["🌾", "Quann u podc s vedd ind a farin se credev mulnar", "Quando la pulce si vede in mezzo alla farina si crede mugnaio: quando le persone si trovano in mezzo a tanto benessere si credono ricche e propense a spendere"],
+      ["🐴", "Cient nient' accdern u ciucc", "Cento niente ammazzarono l'asino: si dice di chi ha voluto strafare caricando di lavoro l'asino; la legna che portava era poca e, aggiungendone ancora un po' (poca roba, quindi niente), l'asino morì"],
+      ["😎", "U uapp d l cmtrap", "Fare il superiore"],
+      ["👜", "Sacc vacand non c manden adpond", "Sacco vuoto non si regge in piedi: è bene fare le cose a stomaco pieno"],
+      ["🥖", "Non ten pan e vol salziz", "Non ha il pane e vuole la salsiccia: non ci si accontenta di quello che si ha e si vuole subito ancora di più"],
+      ["🏝️", "Ci ten legn ve in Sardegn", "Chi ha la lingua va in Sardegna: chi è faccia tosta o sfrontato è in grado di affrontare qualsiasi problema"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
   // Versione per bambini: stesse frasi, senza quelle volgari o troppo da adulti (parolacce, corna, ernia, «fesso»…).
-  const SOLO_ADULTI = /scorreggi|merd|vaffa|culo|cornut|\bcorna\b|\bfess|\bernia\b|partorient|defunt|putt|prostitut|cuzzet|sgravat/;
+  const SOLO_ADULTI = /vacc non manje|scorreggi|merd|vaffa|culo|cornut|\bcorna\b|\bfess|\bernia\b|partorient|defunt|putt|prostitut|cuzzet|sgravat/;
   const senzaAccenti = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   GINOSA['ginosa-bambini'] = { name: "Proverbi Ginosini (per bambini)", icon: '🗣️', levels: ['asilo', '1', '2', '3', '4', '5'], optIn: true, credit: GINOSA.ginosa.credit,
     items: GINOSA.ginosa.items.filter(it => !SOLO_ADULTI.test(senzaAccenti(it.slice(1).join(' ')))) };
