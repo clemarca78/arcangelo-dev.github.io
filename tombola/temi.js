@@ -1460,7 +1460,7 @@
       ["🚪", "A ci pörte iàpre la pörte a ci non pörte före d'a pörte", "A chi porta apri la porta, a chi non porta fuori dalla porta"],
       ["⚰️", "Cè chiànt'amàre fasce la cattìve, téne u muôrte 'nnanze e pènz'o vive", "Che pianto amaro fa la vedova: ha davanti il morto, ma pensa al vivo"],
       ["🌧️", "Jàrche a punénde de matìne l'acque jé vecìne", "Arcobaleno a ponente di mattina, la pioggia è vicina"],
-      ["🌳", "Ret o appress m vien, diss u culumbr a u fic", "Appresso mi vieni, disse il fiorone al fico: ci sono conseguenze naturali per cui prima o poi tutti ci devono passare. Per esempio, chi si vanta di essere giovane davanti a un vecchio si sente rispondere che toccherà anche a lui"],
+      ["🌳", "Diss u culumbr alla fic, ret m vien", "Disse il fiorone al fico: dietro mi vieni, cioè verrai dopo di me. Ci sono conseguenze naturali per cui prima o poi tutti ci devono passare. Per esempio, chi si vanta di essere giovane davanti a un vecchio si sente rispondere che toccherà anche a lui"],
       ["⏩", "Quan tu sciev i jà venev", "Quando tu andavi io già venivo: si dice di qualcosa che ho fatto io da tempo, prima di te, e quindi sono molti passi avanti"],
       ["🐄", "Quann la vacc non manje cu voje o ha mangiat o ha manja poi", "Quando la vacca non mangia col bue, o ha già mangiato o mangerà dopo: quando la moglie non mangia con il marito (in senso di rapporti) o ha già avuto rapporti o ne avrà dopo"],
       ["👑", "È la regin e ten abbsuogn du vcin", "Anche la regina ha bisogno del vicino: anche i pezzi grossi hanno bisogno delle persone più umili"],
