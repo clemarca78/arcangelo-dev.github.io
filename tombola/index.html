@@ -1516,7 +1516,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dn';
+  const VERSION = '26.11.2026-do';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1537,7 +1537,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function dealAll() { if (state.room) Object.values(state.room.players).forEach(p => p.cards = dealCards(p.cards.length || 1)); }
   function snapshot(token) {
     const p = state.room.players[token] || { cards: [] };
-    return { t: 'state', mode: state.mode, max: state.max, cols: state.cols, theme: state.theme, level: state.level, sTheme: state.sTheme, kidSmorfia: state.kidSmorfia, aTheme: state.adultMode !== 'napoletana' ? state.aTheme : '', ct: customOf(), pm: state.pmap, auto: autoPrizesOn(), drawn: state.drawn, won: state.won, gen: state.gen, cards: p.cards, maxCards: state.room.maxCards || 4, late: !!state.room.lateCards };
+    return { t: 'state', mode: state.mode, max: state.max, cols: state.cols, theme: state.theme, level: state.level, sTheme: state.sTheme, kidSmorfia: state.kidSmorfia, aTheme: state.adultMode !== 'napoletana' ? state.aTheme : '', ct: customOf(), pm: state.pmap, auto: autoPrizesOn(), drawn: state.drawn, won: state.won, gen: state.gen, cards: p.cards, maxCards: state.room.maxCards || 4, late: !!state.room.lateCards, np: Object.keys(state.room.players).length };
   }
   function sendTo(token, msg) { const c = conns[token]; if (c && c.open) { try { c.send(msg); } catch (e) {} } }
   function broadcast() { if (state.room) Object.keys(conns).forEach(t => sendTo(t, snapshot(t))); }
@@ -1593,15 +1593,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         if (conns[vt] && conns[vt] !== c) { try { conns[vt].close(); } catch (e) {} }
         c.token = vt; conns[vt] = c; renderRoom(); sendTo(vt, snapshot(vt)); return;
       }
-      const P = state.room.players;
+      const P = state.room.players; let nuovo = false;
       if (!P[token]) {
         if (Object.keys(P).length >= 40) { try { c.send({ t: 'full' }); } catch (e) {} return; }
         P[token] = { name, cards: dealCards(1) };
-        log(`👋 ${name} è entrato`);
+        log(`👋 ${name} è entrato`); nuovo = true;
       }
       P[token].name = name; c.token = token;
       if (conns[token] && conns[token] !== c) { try { conns[token].close(); } catch (e) {} }
-      conns[token] = c; save(); renderRoom(); sendTo(token, snapshot(token));
+      conns[token] = c; save(); renderRoom(); if (nuovo) broadcast(); else sendTo(token, snapshot(token));
     } else if (m.t === 'voce' && c.token) {
       c.voceOn = !!m.on; if (!c.voceOn) vocePending.delete(c.token);
     } else if (m.t === 'vocefine' && c.token) {
@@ -1807,7 +1807,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       state.marks = state.marks.map(a => a.filter(n => state.drawn.includes(n)));
       if (!state.amChosen) state.autoMark = state.mode === 'classic';   // tombola classica: i numeri si segnano da soli (il giocatore può togliere la spunta)
       if (!state.drawn.length) { logLines.length = 0; log('Nuova partita. Buona fortuna!'); }
-      save(); setStatus(`👤 Giocatore · 🟢 Stanza ${ROOM_CODE} · ${state.pname} ·`);
+      save(); setStatus(`👤 Giocatore · 🟢 Stanza ${ROOM_CODE} · ${state.pname} · 👥 ${m.np || 1} ${(m.np || 1) === 1 ? 'giocatore' : 'giocatori'} ·`);
       const fresh = m.drawn.length === prev + 1;
       render(fresh);
       if (fresh) { if (animCorrente) animCorrente.rivela(m.drawn[m.drawn.length - 1]); say(m.drawn[m.drawn.length - 1]); }
