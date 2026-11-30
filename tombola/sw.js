@@ -2,7 +2,7 @@
 // Pagine, script e librerie: prima la rete (gli aggiornamenti arrivano subito); se la rete manca o è lenta, la copia salvata.
 // Audio dei proverbi: salvati dalla pagina nel dispositivo e serviti da qui, anche a pezzi (Safari li chiede così).
 const COPIE = 'tombola-copie-v1';
-const AUDIO = 'tombola-audio-v1';
+const AUDIO = 'tombola-audio-v2';
 const BASE = ['./', 'index.html', 'temi.js', 'cartelle.js', 'analytics.js', 'stampa.html', 'privacy.html',
   'lib/peerjs.min.js', 'lib/qrcode.js', 'lib/zxing.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 

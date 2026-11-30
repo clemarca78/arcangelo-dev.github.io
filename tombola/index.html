@@ -1034,7 +1034,22 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!nomi.length) return base + dedica;
     return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)' + dedica;
   }
-  const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3';
+  const AUDIO_REV = '2';   // da cambiare quando si sostituisce un file audio: così i telefoni non tengono la copia vecchia
+  const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3?v=' + AUDIO_REV;
+  const SILENZIO = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  let audioSbloccato = false, avvisoAudio = false;
+  // Alcuni telefoni (soprattutto gli iPhone) fanno partire un audio solo dopo un tocco: al primo tocco si «sblocca» l'elemento audio con un suono vuoto.
+  function sbloccaAudio() {
+    if (audioSbloccato) return; audioSbloccato = true;
+    try {
+      if (!voiceAudio) voiceAudio = new Audio();
+      voiceAudio.muted = true; voiceAudio.src = SILENZIO;
+      const pr = voiceAudio.play();
+      const fine = () => { voiceAudio.muted = false; if (voiceAudio.getAttribute('src') === SILENZIO) { try { voiceAudio.pause(); } catch (e) {} voiceAudio.removeAttribute('src'); } };
+      if (pr && pr.then) pr.then(fine).catch(() => { audioSbloccato = false; voiceAudio.muted = false; }); else fine();
+    } catch (e) { audioSbloccato = false; }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, sbloccaAudio, { passive: true }));
   let voiceAudio = null;
   function say(n) {
     if (!$('speak').checked || !('speechSynthesis' in window)) return;
@@ -1088,8 +1103,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         try {
           if (!voiceAudio) voiceAudio = new Audio();
           voiceAudio.onended = () => fine(true); voiceAudio.onerror = () => fine(false);
-          voiceAudio.src = audioUrl(en.id);
-          const pr = voiceAudio.play(); if (pr && pr.catch) pr.catch(() => fine(false));
+          voiceAudio.muted = false; voiceAudio.src = audioUrl(en.id);
+          const pr = voiceAudio.play();
+          if (pr && pr.catch) pr.catch(() => { if (!avvisoAudio) { avvisoAudio = true; toast('Per sentire le voci registrate tocca una volta lo schermo'); } fine(false); });
           voiceFail = setTimeout(() => { if (!fatto && voiceAudio.paused) fine(false); }, 4000);   // non parte (blocco del browser): ripiega
         } catch (e) { fine(false); }
       };
@@ -1470,7 +1486,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-cj';
+  const VERSION = '26.11.2026-ck';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1838,7 +1854,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       setTimeout(() => {
         if (!('caches' in window)) { aggiornaOffline(); return; }
         const urls = [...AUDIO_GINOSA].map(audioUrl);
-        caches.open('tombola-audio-v1')
+        caches.open('tombola-audio-v2')
           .then(c => Promise.all(urls.map(u => c.match(u).then(h => h || c.add(u).catch(() => {})))))
           .then(() => { offlinePronto = true; aggiornaOffline(); })
           .catch(() => {});
