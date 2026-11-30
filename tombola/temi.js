@@ -1475,7 +1475,8 @@
       ["🏡", "Non ne tien pan a cast?", "Non hai pane a casa tua? Si dice, con una punta di fastidio, a chi si ferma troppo a casa d'altri. Come a dire: non torni a casa tua a mangiare? Devi proprio restare ancora qui a dare fastidio e ad approfittare di quello che ho io o che hanno gli altri?"],
       ["🪒", "A fa la varv a u ciucc s perde acqu e sapon", "A fare la barba all'asino si perde acqua e sapone: è uno sforzo inutile cercare di correggere, educare o far cambiare idea a una persona testarda, ostinata o che non vuole ascoltare"],
       ["🚪", "Chiù iruoss é u purton chiù iruoss é u centron", "Più grosso è il portone, più grosso è il chiodo: ogni cosa vuole la sua misura"],
-      ["🥄", "L uai d la pignat l sap la cucchiar", "I guai della pignata li sa il cucchiaio: solo chi vive davvero una situazione dall'interno, o ci sta a stretto contatto ogni giorno, conosce i veri problemi, le fatiche e le difficoltà che si nascondono dietro le apparenze"]
+      ["🥄", "L uai d la pignat l sap la cucchiar", "I guai della pignata li sa il cucchiaio: solo chi vive davvero una situazione dall'interno, o ci sta a stretto contatto ogni giorno, conosce i veri problemi, le fatiche e le difficoltà che si nascondono dietro le apparenze"],
+      ["🍞", "U megh cmpanagg iè l'appetito", "Il miglior companatico è l'appetito. Il companatico è ciò che accompagna il pane (formaggio, salumi, verdure, sugo): se hai fame vera, anche un pezzo di pane secco diventa un pranzo, se non hai appetito nemmeno la tavola più ricca ti soddisfa. Quando c'è voglia, bisogno o disposizione d'animo, anche ciò che è semplice o non perfetto risulta buono e sufficiente. Si dice per valorizzare la semplicità, e per chi si lamenta senza una fame vera o pretende troppo"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
