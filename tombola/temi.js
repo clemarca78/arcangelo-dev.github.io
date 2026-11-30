@@ -1223,7 +1223,7 @@
   // della frase: le nuove frasi si aggiungono sempre in fondo e le esistenti non si spostano né si cancellano.
   const GINOSA = {
     'ginosa': { name: "Proverbi e modi di dire Ginosini", icon: '🗣️', levels: ['adulti'], optIn: true, credit: "Con i proverbi di Vincenzo D'Angelo e della pagina Ginosa Proverbi", items: [
-      ["🔥", "La capa tort l'ammatur la cort, la lion tort l'addrizz u fuoc"],
+      ["🔥", "La capa tort l'ammatur la cort, la lion tort l'addrizz u fuoc", "La testa storta la raddrizza la corte, il legno storto lo raddrizza il fuoco: certi «storti» non si aggiustano con le buone maniere, ma con lo strumento giusto. Una testa dura, ostinata o scorretta la rimettono in riga le regole, la giustizia e le conseguenze; il legno storto lo rimette in sesto il calore del fuoco"],
       ["🐖", "Puorc e 'nnamurat na vold voln iess purtat"],
       ["🎣", "A mar avandat non ge scenn a pescà"],
       ["🌅", "Ci vuò frecà u vescin ialzt prest la matin"],
