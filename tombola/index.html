@@ -1053,8 +1053,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const fine = () => { voiceAudio.muted = false; if (voiceAudio.getAttribute('src') === SILENZIO) { try { voiceAudio.pause(); } catch (e) {} voiceAudio.removeAttribute('src'); } };
       if (pr && pr.then) pr.then(fine).catch(() => { audioSbloccato = false; voiceAudio.muted = false; }); else fine();
     } catch (e) { audioSbloccato = false; }
+    // anche la voce del dispositivo, su iPhone e altri telefoni, parte solo dopo un tocco: un «parlato» vuoto la sblocca
+    try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   }
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, sbloccaAudio, { passive: true }));
+  // Prova della voce: quando si spunta «Voce» il dispositivo dice subito «Voce attiva», così si capisce se funziona (e si sblocca l'audio).
+  function provaVoce() {
+    if (!('speechSynthesis' in window)) { toast('Questo browser non legge ad alta voce'); return; }
+    try { stopVoice(); const u = new SpeechSynthesisUtterance('Voce attiva'); u.lang = 'it-IT'; speechSynthesis.speak(u); toast('Se non senti niente, alza il volume e controlla che il telefono non sia in silenzioso'); } catch (e) {}
+  }
   let voiceAudio = null;
   function say(n) {
     if (!$('speak').checked || !('speechSynthesis' in window)) return;
@@ -1492,7 +1499,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-di';
+  const VERSION = '26.11.2026-dj';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1924,7 +1931,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       }
       if (PG.step === 2) PG.auto = (state.amChosen ? !!state.autoMark : state.mode === 'classic') ? 'si' : 'no';
       if (PG.step === 3) {      // applica le scelte: voce e segnatura automatica dei numeri
-        $('speak').checked = PG.voce === 'si';
+        $('speak').checked = PG.voce === 'si'; if (PG.voce === 'si') provaVoce();
         $('autoMark').checked = PG.auto === 'si'; $('autoMark').onchange();
       }
       PG.step++; pgRender();
@@ -2266,6 +2273,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     });
   }
   $('animOn').onchange = () => { state.drawAnim = $('animOn').checked; save(); };
+  $('speak').addEventListener('change', () => { if ($('speak').checked) provaVoce(); });
   $('drawerSel').onchange = () => { state.drawer = $('drawerSel').value; save(); };
 
   // ---------- i miei temi ----------
