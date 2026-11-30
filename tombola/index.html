@@ -1022,9 +1022,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // Proverbi ginosini letti da una voce vera: i file audio sono in audio/ginosa/NNN.mp3 (NNN = numero del proverbio nell'elenco).
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
-  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250]);
+  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250]);
   // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
-  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Amelia Clemente", 101, 110], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 237, 250]];
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Amelia Clemente", 101, 110], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 237, 250]];
   const lettoreDi = id => { const l = LETTORI_GINOSA.find(x => id >= x[1] && id <= x[2]); return AUDIO_GINOSA.has(id) && l ? l[0] : ''; };
   function creditoTema(k) {
     const base = k ? TombolaTemi.credit(k) : '';
@@ -1034,7 +1034,22 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!nomi.length) return base + dedica;
     return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)' + dedica;
   }
-  const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3';
+  const AUDIO_REV = '2';   // da cambiare quando si sostituisce un file audio: così i telefoni non tengono la copia vecchia
+  const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3?v=' + AUDIO_REV;
+  const SILENZIO = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  let audioSbloccato = false, avvisoAudio = false;
+  // Alcuni telefoni (soprattutto gli iPhone) fanno partire un audio solo dopo un tocco: al primo tocco si «sblocca» l'elemento audio con un suono vuoto.
+  function sbloccaAudio() {
+    if (audioSbloccato) return; audioSbloccato = true;
+    try {
+      if (!voiceAudio) voiceAudio = new Audio();
+      voiceAudio.muted = true; voiceAudio.src = SILENZIO;
+      const pr = voiceAudio.play();
+      const fine = () => { voiceAudio.muted = false; if (voiceAudio.getAttribute('src') === SILENZIO) { try { voiceAudio.pause(); } catch (e) {} voiceAudio.removeAttribute('src'); } };
+      if (pr && pr.then) pr.then(fine).catch(() => { audioSbloccato = false; voiceAudio.muted = false; }); else fine();
+    } catch (e) { audioSbloccato = false; }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, sbloccaAudio, { passive: true }));
   let voiceAudio = null;
   function say(n) {
     if (!$('speak').checked || !('speechSynthesis' in window)) return;
@@ -1088,8 +1103,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         try {
           if (!voiceAudio) voiceAudio = new Audio();
           voiceAudio.onended = () => fine(true); voiceAudio.onerror = () => fine(false);
-          voiceAudio.src = audioUrl(en.id);
-          const pr = voiceAudio.play(); if (pr && pr.catch) pr.catch(() => fine(false));
+          voiceAudio.muted = false; voiceAudio.src = audioUrl(en.id);
+          const pr = voiceAudio.play();
+          if (pr && pr.catch) pr.catch(() => { if (!avvisoAudio) { avvisoAudio = true; toast('Per sentire le voci registrate tocca una volta lo schermo'); } fine(false); });
           voiceFail = setTimeout(() => { if (!fatto && voiceAudio.paused) fine(false); }, 4000);   // non parte (blocco del browser): ripiega
         } catch (e) { fine(false); }
       };
@@ -1470,7 +1486,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-cj';
+  const VERSION = '26.11.2026-cl';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1838,7 +1854,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       setTimeout(() => {
         if (!('caches' in window)) { aggiornaOffline(); return; }
         const urls = [...AUDIO_GINOSA].map(audioUrl);
-        caches.open('tombola-audio-v1')
+        caches.open('tombola-audio-v2')
           .then(c => Promise.all(urls.map(u => c.match(u).then(h => h || c.add(u).catch(() => {})))))
           .then(() => { offlinePronto = true; aggiornaOffline(); })
           .catch(() => {});
