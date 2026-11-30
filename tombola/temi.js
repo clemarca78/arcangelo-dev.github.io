@@ -1473,7 +1473,8 @@
       ["🥖", "Non ten pan e vol salziz", "Non ha il pane e vuole la salsiccia: non ci si accontenta di quello che si ha e si vuole subito ancora di più"],
       ["🏝️", "Ci ten legn ve in Sardegn", "Chi ha la lingua va in Sardegna: chi è faccia tosta o sfrontato è in grado di affrontare qualsiasi problema"],
       ["🏡", "Non ne tien pan a cast?", "Non hai pane a casa tua? Si dice, con una punta di fastidio, a chi si ferma troppo a casa d'altri. Come a dire: non torni a casa tua a mangiare? Devi proprio restare ancora qui a dare fastidio e ad approfittare di quello che ho io o che hanno gli altri?"],
-      ["🪒", "A fa la varv a u ciucc s perde acqu e sapon", "A fare la barba all'asino si perde acqua e sapone: è uno sforzo inutile cercare di correggere, educare o far cambiare idea a una persona testarda, ostinata o che non vuole ascoltare"]
+      ["🪒", "A fa la varv a u ciucc s perde acqu e sapon", "A fare la barba all'asino si perde acqua e sapone: è uno sforzo inutile cercare di correggere, educare o far cambiare idea a una persona testarda, ostinata o che non vuole ascoltare"],
+      ["🚪", "Chiú iruoss é u purton chiù iruoss é u centron", "Più grosso è il portone, più grosso è il chiodo: ogni cosa vuole la sua misura (se c'è da sistemare qualcosa, fallo)"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
