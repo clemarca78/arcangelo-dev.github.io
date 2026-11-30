@@ -1230,7 +1230,7 @@
       ["🍈", "Quann ammatur la fic u melon s' appic"],
       ["👬", "Ci Giacobb l sapev 'mmienz a ddo fratr non z mettev"],
       ["❄️", "Gennar sicc massar ricc"],
-      ["🌾", "A mal metetor l vè stritt u petterral"],
+      ["🌾", "A mal metetor l vè stritt u petterral", "Il cattivo mietitore dice che è colpa del grembiule (gli va stretto): chi non vuole lavorare trova scuse"],
       ["🎶", "Astip la zampogn che quann abbesogn"],
       ["🍑", "Rocc Rocc s'e' mmangiat la vernecocc, l'e' rumast u nuzz ngann curr curr da cumba' Giuann"],
       ["🧒", "Necol Necol la zit non t vol, t' a' mis u cacchie verde Necol mangiammerd"],
