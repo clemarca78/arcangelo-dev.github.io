@@ -1477,7 +1477,7 @@
       ["🚪", "Chiù iruoss é u purton chiù iruoss é u centron", "Più grosso è il portone, più grosso è il chiodo: ogni cosa vuole la sua misura"],
       ["🥄", "L uai d la pignat l sap la cucchiar", "I guai della pignata li sa il cucchiaio: solo chi vive davvero una situazione dall'interno, o ci sta a stretto contatto ogni giorno, conosce i veri problemi, le fatiche e le difficoltà che si nascondono dietro le apparenze"],
       ["🍞", "U megh cmpanagg iè l'appetito", "Il miglior companatico è l'appetito. Il companatico è ciò che accompagna il pane (formaggio, salumi, verdure, sugo): se hai fame vera, anche un pezzo di pane secco diventa un pranzo, se non hai appetito nemmeno la tavola più ricca ti soddisfa. Quando c'è voglia, bisogno o disposizione d'animo, anche ciò che è semplice o non perfetto risulta buono e sufficiente. Si dice per valorizzare la semplicità, e per chi si lamenta senza una fame vera o pretende troppo"],
-      ["🎃", "La fatí s chiam cucuzz a me m fet a te t puzz", "Il lavoro si chiama zucca: se puzza a te, puzza anche a me. Un modo di dire diretto e disincantato per dire che, davanti a una fatica che non piace a nessuno, nessuno ha più motivi dell'altro per farsene carico"]
+      ["🎃", "La fatí s chiam cucuzz a te t fet a me m puzz", "Il lavoro si chiama zucca: se puzza a te, puzza anche a me. Un modo di dire diretto e disincantato per dire che, davanti a una fatica che non piace a nessuno, nessuno ha più motivi dell'altro per farsene carico"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
