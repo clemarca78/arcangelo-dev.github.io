@@ -1390,7 +1390,7 @@
       ["🧠", "Dà le nümere", "Dare i numeri: delirare, farneticare"],
       ["🗣️", "Ci la fémmene non sénde a prima vosce jé ségne ca la canzòne non le piàsce", "Se la donna non sente la prima chiamata è segno che l'idea non le piace"],
       ["🤝", "L'amìce non sò màje seviérchie", "Gli amici non sono mai troppi"],
-      ["🗣️", "Iüne jé tènde e l'alde é callàre", "Uno è fuliggine e l'altro è caldaia (il pentolone, di solito in alluminio, che si metteva sul fuoco per cuocere): due che si equivalgono, uno peggio dell'altro"],
+      ["🗣️", "Iüne jé tènde e l'alde é callàre", "Uno è fuliggine e l'altro è caldaia (cioè un pentolone, quello che si metteva sul fuoco per cuocere): due che si equivalgono, uno peggio dell'altro"],
       ["🏛️", "Ma ci t'ha fatte sìneche?", "Ma chi ti ha fatto sindaco? Si dice a chi si prende un ruolo di privilegio o decide da solo"],
       ["🌧️", "Quànne criste völe a tütte tiémbe chiöve", "Quando Dio vuole, di tutti i tempi piove"],
       ["🗣️", "Addò te fide te iàcchie 'ngannàte", "Lì dove ti fidi ti ritrovi ingannato"],
