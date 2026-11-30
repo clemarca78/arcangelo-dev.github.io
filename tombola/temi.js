@@ -1282,7 +1282,7 @@
       ["❤️", "Jàme a ci te jàme e respünne a ci te chiàme", "Ama chi ti ama e rispondi a chi ti chiama"],
       ["🐤", "L'aciédde achiüse ind'a gàbbie non cande c'amòre, ma che ràbbie", "L'uccello chiuso in gabbia non canta per amore, ma per rabbia"],
       ["🦊", "Ci secutèsce la vòlpe sape quànte iòste la pédde", "Chi caccia la volpe sa quanto costa la sua pelle"],
-      ["🧦", "A vecchièzze le càlze rosse", "In vecchiaia le calze rosse"],
+      ["🧦", "A vecchièzze le càlze rosse", "In vecchiaia le calze rosse: certe cose vanno fatte nel tempo giusto, perché fuori tempo non hanno più senso, e quello che sta bene a una certa età non sta bene a un'altra"],
       ["🃏", "Quànne la carte véne u sciuquatòre s'avànde", "Quando la carta viene, il giocatore si vanta"],
       ["💰", "Mégghie poveriédde anuràte ca ricche sbruwegnàte", "Meglio povero e onorato che ricco e svergognato"],
       ["⏳", "Descéve tatarànne “Nesciüne béne düre ciénd'anne”", "Diceva il nonno: «nessun bene dura cent'anni»"],
