@@ -1278,7 +1278,7 @@
       ["💸", "Le sölde du carrucchiàle se le mange u sciampagnòne", "I soldi dell'avaro li spende lo sciupone"],
       ["🎻", "Càngene le sunatüre, ma la canzòne jè la stésse", "Cambiano i suonatori, ma la canzone è la stessa"],
       ["☀️", "Quanne véne u mese d'aiüste a ci téne da dà le véne la süste", "Quando arriva il mese di agosto, a chi ha da dare gli viene la stizza"],
-      ["🤚", "Ci téne la rügne se l'a jrattà", "Chi ha la rogna se la deve grattare"],
+      ["🤚", "Ci téne la rügne se l'a jrattà", "Chi ha la rogna se la deve grattare: ognuno si gestisce i propri problemi"],
       ["❤️", "Jàme a ci te jàme e respünne a ci te chiàme", "Ama chi ti ama e rispondi a chi ti chiama"],
       ["🐤", "L'aciédde achiüse ind'a gàbbie non cande c'amòre, ma che ràbbie", "L'uccello chiuso in gabbia non canta per amore, ma per rabbia"],
       ["🦊", "Ci secutèsce la vòlpe sape quànte iòste la pédde", "Chi caccia la volpe sa quanto costa la sua pelle"],
