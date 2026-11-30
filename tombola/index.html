@@ -92,6 +92,8 @@ select { font: inherit; background: var(--bg); color: var(--text); border: 1px s
 .altre-opz summary { cursor: pointer; color: var(--accent); }
 .altre-opz .opts-in { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
 .altre-opz .opz { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+#ultimoFisso { position: fixed; top: 10px; right: 12px; z-index: 14; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; color: #1e1b4b; background: radial-gradient(circle at 35% 28%, #fde68a, #fbbf24 55%, #d98a0b); box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+#ultimoFisso[hidden] { display: none; }
 #estraiFisso { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 24px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 55%, transparent); }
 #estraiFisso button { width: 100%; font-size: 1.3rem; padding: 14px; }
 @media (max-width: 700px) { #estraiFisso:not([hidden]) { display: block; } body.estrai-fisso { padding-bottom: 96px; } }
@@ -370,6 +372,7 @@ details summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="ultimoFisso" hidden aria-live="polite"></div>
 <div id="estraiFisso" class="host-only" hidden><button class="primary" id="estraiFissoBtn">🎲 Estrai</button></div>
 <div id="aiutoSheet" role="dialog" aria-modal="true" hidden><div class="aiuto-box"><b id="aiutoTit"></b><p id="aiutoTxt"></p><button type="button" class="primary" id="aiutoOk">Ho capito</button></div></div>
 <div id="festa" aria-hidden="true"></div>
@@ -781,6 +784,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const WIZ_SEEN_KEY = 'tombola-wizard-seen';
   const PG = { open: false, step: 1 };   // mini-guida del giocatore
   let offlinePronto = false, installEvt = null;
+  let ballVisible = true;   // la pallina dell'estrazione è visibile nello schermo? (per quella fissa dei giocatori)
   let drawVisible = true;   // il pulsante «Estrai» è visibile nello schermo? (per quello fisso in basso)
   const guidaVista = () => { try { return !!sessionStorage.getItem(WIZ_SEEN_KEY); } catch (e) { return false; } };
   const LIM_VIEW = isPlayer && Q.get('lim') === '1';   // schermo LIM collegato alla stanza (solo spettatore)
@@ -1294,6 +1298,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const fine = finita();
     $('drawBtn').disabled = $('autoBtn').disabled = state.drawn.length >= state.max || fine;
     $('rileggiBtn').disabled = !state.drawn.length;
+    aggiornaUltimo();
     aggiornaFisso();
     $('urnNum').disabled = $('urnAdd').disabled = fine;
     $('fine').hidden = !fine; $('fine').textContent = fine ? finePerche() : '';
@@ -1487,7 +1492,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '26.11.2026-dg';
+  const VERSION = '26.11.2026-dh';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
@@ -1761,7 +1766,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       save(); setStatus(`👤 Giocatore · 🟢 Stanza ${ROOM_CODE} · ${state.pname} ·`);
       const fresh = m.drawn.length === prev + 1;
       render(fresh);
-      if (fresh) say(m.drawn[m.drawn.length - 1]);
+      if (fresh) { if (animCorrente) animCorrente.rivela(m.drawn[m.drawn.length - 1]); say(m.drawn[m.drawn.length - 1]); }
     } else if (m.t === 'anim') { playDrawAnimation(null, m.who); }
     else if (m.t === 'toast') { toast(m.text); log(m.text, true); }
     else if (m.t === 'closed') { setStatus('⚪ La stanza è stata chiusa'); clearTimeout(retryT); hostConn = null; }
@@ -1893,6 +1898,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
              : '<li>✅ I numeri che escono e che hai sulla cartella si <b>segnano da soli</b>. Se preferisci segnarli tu, togli la spunta a «Segna numeri automaticamente».</li>')
         + (auto ? '<li>🏆 I premi (ambo, terno, quaterna, cinquina, tombola) <b>arrivano da soli</b>: non devi fare niente.</li>'
                 : '<li>🏆 Quando fai ambo, terno, quaterna, cinquina o tombola, premi il pulsante <b>«📣»</b> sotto la cartella per avvisare chi estrae.</li>')
+        + '<li>🔊 Di solito la voce la fa chi estrae. Se vuoi sentirla anche qui, spunta «Voce» sotto la pallina.</li>'
         + '<li>📌 Non chiudere la pagina e non usare la navigazione privata: le tue cartelle restano su questo dispositivo.</li></ol></div>'
         + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgFine">Ho capito, giochiamo!</button></div>';
     }
@@ -2194,6 +2200,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     return DRAWERS[state.drawer] ? state.drawer : keys[Math.floor(Math.random() * keys.length)];
   }
   // Scenetta: chi estrae mescola l'urna, la mano pesca e la pallina esce. n = null per chi guarda soltanto (nessun numero svelato).
+  let animCorrente = null;   // animazione in corso su un dispositivo collegato: aspetta il numero estratto per mostrarlo
   function playDrawAnimation(n, who) {
     return new Promise(resolve => {
       const root = $('drawAnim');
@@ -2203,7 +2210,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const finish = () => {
         if (finished) return; finished = true;
         T.forEach(clearTimeout); A.forEach(a => { try { a.cancel(); } catch (e) {} });
-        root.hidden = true; root.onclick = null; resolve();
+        root.hidden = true; root.onclick = null; if (animCorrente && animCorrente.finish === finish) animCorrente = null; resolve();
       };
       const go = (fn, ms) => T.push(setTimeout(fn, ms));
       const anim = (el, kf, opt) => { const a = el.animate(kf, opt); A.push(a); return a; };
@@ -2232,7 +2239,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
             { duration: 1100 + Math.random() * 500, easing: 'ease-out', fill: 'forwards' });
         }
       }, 2100);
-      go(finish, n == null ? 2900 : 3600);
+      if (n == null) {
+        // dispositivo collegato: la scena si ferma sulla pallina «?» finché non arriva il numero vero, poi lo mostra
+        const t0 = Date.now();
+        animCorrente = { finish, rivela: num => {
+          ball.textContent = num; ball.style.opacity = 1;
+          go(finish, Math.max(1700, 3600 - (Date.now() - t0)));
+        } };
+        go(finish, 9000);       // se il numero non arriva, la scena si chiude da sola
+      } else go(finish, 3600);
     });
   }
   $('animOn').onchange = () => { state.drawAnim = $('animOn').checked; save(); };
@@ -2570,6 +2585,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     new MutationObserver(aggiornaFisso).observe($('drawBtn'), { attributes: true });
   } catch (e) {}
   $('estraiFissoBtn').onclick = () => $('drawBtn').click();
+  // Sul dispositivo di un giocatore, se la pallina è fuori dallo schermo (si guardano le cartelle), una pallina fissa mostra l'ultimo numero.
+  function aggiornaUltimo() {
+    const u = $('ultimoFisso'); if (!u) return;
+    const n = state.drawn[state.drawn.length - 1];
+    const mostra = isPlayer && !LIM_VIEW && !ballVisible && !!n;
+    u.hidden = !mostra; if (mostra) { u.textContent = n; u.setAttribute('aria-label', 'Ultimo numero estratto: ' + n); }
+  }
+  try { new IntersectionObserver(es => { ballVisible = es[0].isIntersecting; aggiornaUltimo(); }).observe($('ball')); } catch (e) {}
   function wizOpen(daSola) {
     W.step = daSola === true ? 0 : 1; W.level = state.level || '1';
     wizDefaults(kids() ? 'bambini' : 'adulti');
