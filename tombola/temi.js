@@ -1471,7 +1471,8 @@
       ["😎", "U uapp d l cmtrap", "Fare il superiore"],
       ["👜", "Sacc vacand non c manden adpond", "Sacco vuoto non si regge in piedi: è bene fare le cose a stomaco pieno"],
       ["🥖", "Non ten pan e vol salziz", "Non ha il pane e vuole la salsiccia: non ci si accontenta di quello che si ha e si vuole subito ancora di più"],
-      ["🏝️", "Ci ten legn ve in Sardegn", "Chi ha la lingua va in Sardegna: chi è faccia tosta o sfrontato è in grado di affrontare qualsiasi problema"]
+      ["🏝️", "Ci ten legn ve in Sardegn", "Chi ha la lingua va in Sardegna: chi è faccia tosta o sfrontato è in grado di affrontare qualsiasi problema"],
+      ["🏡", "Non ne tien pan a cast?", "Non hai pane a casa tua? Si dice, con una punta di fastidio, a chi si ferma troppo a casa d'altri, magari all'ora dei pasti. Come a dire: non torni a casa tua a mangiare? Devi proprio restare ancora qui a dare fastidio e ad approfittare di quello che ho io o che hanno gli altri?"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
