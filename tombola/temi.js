@@ -1480,7 +1480,8 @@
       ["🎃", "La fatí s chiam cucuzz a te t fet a me m puzz", "Il lavoro si chiama zucca: se puzza a te, puzza anche a me. Un modo di dire diretto e disincantato per dire che, davanti a una fatica che non piace a nessuno, nessuno ha più motivi dell'altro per farsene carico"],
       ["🧺", "Ci u panar va e ven l'amicizj se manten", "Se il cesto va e viene, l'amicizia si mantiene: se ci si scambia favori e ci si tratta bene a vicenda, l'amicizia dura a lungo"],
       ["☁️", "Ci scute ngiel mbacc le chet", "Se sputi in aria, ti ritorna in faccia: ciò che fai con cattiveria o senza pensarci finisce sempre per ritorcersi contro di te"],
-      ["🌤️", "A San Cataldo pass u frii e ven u call", "A San Cataldo passa il freddo e viene il caldo: con la festa del santo, a maggio, il freddo cede il posto al caldo. Si dice anche quando, dopo un periodo duro, arriva un momento più sereno"]
+      ["🌤️", "A San Cataldo pass u frii e ven u call", "A San Cataldo passa il freddo e viene il caldo: con la festa del santo, a maggio, il freddo cede il posto al caldo. Si dice anche quando, dopo un periodo duro, arriva un momento più sereno"],
+      ["🐴", "L'uocchje du patrune ngrass u cavadd", "L'occhio del padrone fa ingrassare il cavallo: se chi ha la responsabilità segue le cose da vicino, vanno meglio; delegare e sparire non basta"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
