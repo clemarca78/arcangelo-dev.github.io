@@ -1037,9 +1037,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // Proverbi ginosini letti da una voce vera: i file audio sono in audio/ginosa/NNN.mp3 (NNN = numero del proverbio nell'elenco).
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
-  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 191, 192, 193, 194, 195, 197, 199, 200, 202, 204, 205, 207, 208, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 257]);
+  const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 178, 191, 192, 193, 194, 195, 197, 199, 200, 202, 204, 205, 207, 208, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256]);
   // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
-  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 256, 256], ["Cosimo Volpe", 257, 257]];
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 178, 178], ["Cosimo Volpe", 256, 256]];
   const lettoreDi = id => { const l = LETTORI_GINOSA.find(x => id >= x[1] && id <= x[2]); return AUDIO_GINOSA.has(id) && l ? l[0] : ''; };
   function creditoTema(k) {
     const base = k ? TombolaTemi.credit(k) : '';
@@ -1516,7 +1516,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '01.12.2026-h';
+  const VERSION = '01.12.2026-i';
   $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
