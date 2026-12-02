@@ -84,11 +84,11 @@
 
   // Premi in palio: dipendono dai numeri per riga (ambo = 2, terno = 3, quaterna = 4, cinquina = 5).
   function prizes(mode, cols) {
-    if (mode !== 'kids') return [{ n: 2, name: 'Ambo' }, { n: 3, name: 'Terno' }, { n: 4, name: 'Quaterna' }, { n: 5, name: 'Cinquina' }, { n: 15, name: 'Tombola!' }];
-    const p = [{ n: 2, name: 'Ambo' }, { n: 3, name: 'Terno' }];
-    if (cols >= 4) p.push({ n: 4, name: 'Quaterna' });
-    if (cols >= 5) p.push({ n: 5, name: 'Cinquina' });
-    p.push({ n: 3 * cols, name: 'Tombola!' });
+    if (mode !== 'kids') return [{ n: 2, name: (window._t || String)('Ambo') }, { n: 3, name: (window._t || String)('Terno') }, { n: 4, name: (window._t || String)('Quaterna') }, { n: 5, name: (window._t || String)('Cinquina') }, { n: 15, name: (window._t || String)('Tombola!') }];
+    const p = [{ n: 2, name: (window._t || String)('Ambo') }, { n: 3, name: (window._t || String)('Terno') }];
+    if (cols >= 4) p.push({ n: 4, name: (window._t || String)('Quaterna') });
+    if (cols >= 5) p.push({ n: 5, name: (window._t || String)('Cinquina') });
+    p.push({ n: 3 * cols, name: (window._t || String)('Tombola!') });
     return p;
   }
 

@@ -657,15 +657,17 @@ details summary { cursor: pointer; font-weight: 600; }
     </details>
   </details>
 
-  <footer class="credit"><svg class="logo" width="16" height="16" aria-hidden="true"><use href="#logoTombola"/></svg> Tombola · ideata e realizzata da <a href="../">Arcangelo Clemente</a> · <a href="privacy.html">🔒 Privacy</a> · <span id="ver" title="Se non è questo numero, ricarica la pagina"></span></footer>
+  <footer class="credit"><svg class="logo" width="16" height="16" aria-hidden="true"><use href="#logoTombola"/></svg> Tombola · ideata e realizzata da <a href="../">Arcangelo Clemente</a> · <a href="privacy.html">🔒 Privacy</a> <span id="langBox"></span> · <span id="ver" title="Se non è questo numero, ricarica la pagina"></span></footer>
 </main>
 
+<script src="i18n.js"></script>
 <script src="analytics.js"></script>
 <script src="temi.js"></script>
 <script src="cartelle.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
+  TombolaI18n.pagina();
 (() => {
   // ---------- La smorfia napoletana ----------
   // dialetto | italiano | emoji [| italiano per bambini | emoji per bambini]
@@ -865,9 +867,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il banditore gioca anche lui (stanza con dispositivi): segna a mano e chiama i premi come un giocatore.
   // Tabellone a sezioni (solo tombola classica, vista del gestore): le 6 sezioni sono le 6 cartelle di una serie e coprono 1..90.
   const sezioniOn = () => !isPlayer && !!state.sezioni;
-  const gestoreName = () => (state.gestore || '').trim() || 'Il gestore';
+  const gestoreName = () => (state.gestore || '').trim() || _t('Il gestore');
   const gestoreLabel = () => (state.gestore || '').trim() || 'Gestore';            // come compare tra i premi assegnati
-  const gestoreA = () => (state.gestore || '').trim() ? 'a ' + state.gestore.trim() : 'al gestore';   // «a Nonno» / «al gestore»
+  const gestoreA = () => (state.gestore || '').trim() ? 'a ' + state.gestore.trim() : _t('al gestore');   // «a Nonno» / «al gestore»
   // Come sul tabellone standard: 6 sezioni da 3 righe x 5 colonne (1-5/11-15/21-25, 6-10/16-20/26-30, 31-35...).
   // Il tabellone ha 10 colonne: ogni sezione è un blocco di 3 righe x 5 colonne (2 righe se i numeri sono solo 20).
   const sezCache = {};
@@ -900,9 +902,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   };
   const finePerche = () => {
     const l = prizes(), w = l.length ? state.won[l[l.length - 1].n] : '';
-    if (w) return `🏁 Partita finita: Tombola! (${w}) Per giocare ancora premi «Nuova partita».`;
+    if (w) return _t("🏁 Partita finita: Tombola! ({0}) Per giocare ancora premi «Nuova partita».", w);
     const i = sezioniAttive() ? sezioni().findIndex(g => g.flat().every(n => state.drawn.includes(n))) : -1;
-    return i >= 0 ? `🏁 Partita finita: ${gestoreName()} ha completato la sezione ${i + 1}! Per giocare ancora premi «Nuova partita».` : '';
+    return i >= 0 ? _t("🏁 Partita finita: {0} ha completato la sezione {1}! Per giocare ancora premi «Nuova partita».", gestoreName(), i + 1) : '';
   };
   const hostPlaying = () => !isPlayer && !!state.hostPlays && (state.play === 'devices' || state.play === 'mixed');
   function marked(i) {
@@ -956,7 +958,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       return next.n === size ? total === size : best >= next.n;
     };
     const gruppi = Object.values(state.room.players).map(p => ({ name: p.name, cards: p.cards }));
-    if (hostPlaying()) gruppi.push({ name: (state.hostName || '').trim() || 'Il banditore', cards: state.cards });
+    if (hostPlaying()) gruppi.push({ name: (state.hostName || '').trim() || _t('Il banditore'), cards: state.cards });
     if (sezioniAttive()) gruppi.push({ name: gestoreLabel(), cards: sezioniCards(), sez: true });
     const vincitori = [];
     gruppi.forEach(g => { const i = g.cards.findIndex(c => g.sez ? raggiuntoDa(c, next, state.drawn) : raggiunto(c)); if (i >= 0) vincitori.push({ name: g.name, i, sez: g.sez }); });
@@ -981,18 +983,18 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   // Urna fisica: numero segnato a mano dalla maestra.
   function urnAdd(n) {
-    if (finita()) { toast('La partita è finita: premi «Nuova partita» per ricominciare'); return; }
-    if (!Number.isInteger(n) || n < 1 || n > state.max) { toast(`Numero non valido (da 1 a ${state.max})`); return; }
-    if (state.drawn.includes(n)) { toast(`Il ${n} è già uscito`); return; }
+    if (finita()) { toast(_t('La partita è finita: premi «Nuova partita» per ricominciare')); return; }
+    if (!Number.isInteger(n) || n < 1 || n > state.max) { toast(_t("Numero non valido (da 1 a {0})", state.max)); return; }
+    if (state.drawn.includes(n)) { toast(_t("Il {0} è già uscito", n)); return; }
     registerNumber(n);
   }
   function undoLast() {
     if (isPlayer || !state.drawn.length) return;
-    if (Object.keys(state.won).length && !confirm('Alcuni premi sono già stati assegnati e restano tali. Annullare comunque l\'ultimo numero?')) return;
+    if (Object.keys(state.won).length && !confirm(_t('Alcuni premi sono già stati assegnati e restano tali. Annullare comunque l\'ultimo numero?'))) return;
     const n = state.drawn.pop();
     if (state.pmap && state.pmap.map) delete state.pmap.map[n];
     state.marks = state.marks.map(a => a.filter(x => state.drawn.includes(x)));
-    log(`↩ Annullato il ${n}`);
+    log(_t("↩ Annullato il {0}", n));
     stopVoice();
     save(); render(); broadcast();
   }
@@ -1027,7 +1029,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Suggerimento per i temi con poche frasi: un mix ne ha centinaia.
   function moreHint(key) {
     const L = key ? TombolaTemi.size(key) : 0;
-    return L > 0 && L < 90 && !key.startsWith('mix-') ? ` Questo tema ha ${L} frasi: con un «Mix di temi» ne trovi centinaia.` : '';
+    return L > 0 && L < 90 && !key.startsWith('mix-') ? _t(" Questo tema ha {0} frasi: con un «Mix di temi» ne trovi centinaia.", L) : '';
   }
   function entry(n) {
     const k = activeThemeKey();
@@ -1044,13 +1046,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
   const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 178, 191, 192, 193, 194, 195, 197, 199, 200, 202, 204, 205, 207, 208, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256]);
   // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
-  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Marialuisa Pastore", 121, 130], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 178, 178], ["Cosimo Volpe", 256, 256]];
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], [_t("Francesco Di Croce"), 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Marialuisa Pastore", 121, 130], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 178, 178], ["Cosimo Volpe", 256, 256]];
   const lettoreDi = id => { const l = LETTORI_GINOSA.find(x => id >= x[1] && id <= x[2]); return AUDIO_GINOSA.has(id) && l ? l[0] : ''; };
   function creditoTema(k) {
     const base = k ? TombolaTemi.credit(k) : '';
     if (!base || (k !== 'ginosa' && k !== 'ginosa-bambini')) return base;
     const nomi = [...new Set(LETTORI_GINOSA.filter(l => [...AUDIO_GINOSA].some(id => id >= l[1] && id <= l[2])).map(l => l[0]))];
-    const dedica = '\nUn pensiero ai genitori dell\'autore, Teresa Ardito e Cosimo Clemente, ai suoi parenti e agli amici che hanno collaborato.';
+    const dedica = _t('\nUn pensiero ai genitori dell\'autore, Teresa Ardito e Cosimo Clemente, ai suoi parenti e agli amici che hanno collaborato.');
     if (!nomi.length) return base + dedica;
     return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)' + dedica;
   }
@@ -1074,8 +1076,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, sbloccaAudio, { passive: true }));
   // Prova della voce: quando si spunta «Voce» il dispositivo dice subito «Voce attiva», così si capisce se funziona (e si sblocca l'audio).
   function provaVoce() {
-    if (!('speechSynthesis' in window)) { toast('Questo browser non legge ad alta voce'); return; }
-    try { stopVoice(); const u = new SpeechSynthesisUtterance('Voce attiva'); u.lang = 'it-IT'; speechSynthesis.speak(u); toast('Se non senti niente, alza il volume e controlla che il telefono non sia in silenzioso'); } catch (e) {}
+    if (!('speechSynthesis' in window)) { toast(_t('Questo browser non legge ad alta voce')); return; }
+    try { stopVoice(); const u = new SpeechSynthesisUtterance(_t('Voce attiva')); u.lang = TombolaI18n.voce; speechSynthesis.speak(u); toast(_t('Se non senti niente, alza il volume e controlla che il telefono non sia in silenzioso')); } catch (e) {}
   }
   let voiceAudio = null;
   function say(n) {
@@ -1083,7 +1085,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     try {
       const en = entry(n), q = [];
       if ($('smorfia').checked && en.id && AUDIO_GINOSA.has(en.id) && sayAudio(n, en)) return;
-      q.push([(kids() ? words(n) : String(n)) + '.', 'it-IT']);   // prima il numero
+      q.push([(kids() && !TombolaI18n.tradotta ? words(n) : String(n)) + '.', TombolaI18n.voce]);   // prima il numero
       if ($('smorfia').checked) {
         spezza(TombolaTemi.speakable(en.sp || en.it)).forEach(c => q.push([c, 'it-IT']));   // poi la frase, a pezzi brevi (sigle e simboli letti come si pronunciano)
       }
@@ -1132,7 +1134,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
           voiceAudio.onended = () => fine(true); voiceAudio.onerror = () => fine(false);
           voiceAudio.muted = false; voiceAudio.src = audioUrl(en.id);
           const pr = voiceAudio.play();
-          if (pr && pr.catch) pr.catch(() => { if (!avvisoAudio) { avvisoAudio = true; toast('Per sentire le voci registrate tocca una volta lo schermo'); } fine(false); });
+          if (pr && pr.catch) pr.catch(() => { if (!avvisoAudio) { avvisoAudio = true; toast(_t('Per sentire le voci registrate tocca una volta lo schermo')); } fine(false); });
           voiceFail = setTimeout(() => { if (!fatto && voiceAudio.paused) fine(false); }, 4000);   // non parte (blocco del browser): ripiega
         } catch (e) { fine(false); }
       };
@@ -1178,7 +1180,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         if (state.won[p.n] || prizeBlocker(p.n)) return;
         if (raggiuntoDa(g, p, state.drawn)) {
           state.won[p.n] = `${gestoreLabel()} · Sezione ${i + 1}`;
-          log(`🎉 ${p.name} ${gestoreA()} (sezione ${i + 1})!`, true);
+          log(_t("🎉 {0} {1} (sezione {2})!", p.name, gestoreA(), i + 1), true);
           toast(`🎉 ${p.name} ${gestoreA()}!`);
         }
       });
@@ -1191,8 +1193,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         if (state.won[p.n]) return;
         if (p.n === size ? total === size : best >= p.n) {
           state.won[p.n] = 'Cartella ' + (i + 1);
-          log(`🎉 ${p.name} alla ${state.won[p.n]}!`, true);
-          toast(`🎉 ${p.name} alla Cartella ${i + 1}!`);
+          log(_t("🎉 {0} alla {1}!", p.name, state.won[p.n]), true);
+          toast(_t("🎉 {0} alla Cartella {1}!", p.name, i + 1));
         }
       });
     });
@@ -1262,7 +1264,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if ($('smorfia').checked) {
       h += `<div class="smorf"><b>${esc(e.e)}</b>${e.d ? esc(e.d) + ' <i>— ' + esc(e.it) + '</i>' : esc(e.it)}</div>`;
       const lettore = e.id ? lettoreDi(e.id) : '';
-      if (lettore) h += `<div class="voce">🎙️ Voce di ${esc(lettore)}</div>`;
+      if (lettore) h += _t("<div class=\"voce\">🎙️ Voce di {0}</div>", esc(lettore));
     }
     el.innerHTML = h;
   }
@@ -1274,7 +1276,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     document.body.classList.toggle('src-urn', !isPlayer && state.source === 'urn');
     $('board').style.setProperty('--rows', Math.ceil(state.max / 10));
     document.querySelectorAll('#srcSeg button').forEach(b => b.classList.toggle('active', b.dataset.src === state.source));
-    $('limAudio').textContent = $('speak').checked ? '🔊 Audio attivo' : '🔇 Attiva audio';
+    $('limAudio').textContent = $('speak').checked ? _t('🔊 Audio attivo') : _t('🔇 Attiva audio');
     if (!isPlayer) {
       ['screen', 'paper', 'devices', 'mixed'].forEach(m => document.body.classList.toggle('play-' + m, state.play === m));
       document.querySelectorAll('#playSeg button').forEach(b => b.classList.toggle('active', b.dataset.play === state.play));
@@ -1289,11 +1291,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!isPlayer) {
       $('levelSel').value = state.level; $('kthemeSel').value = state.themeMode; $('ksmSel').value = state.kidSmorfia;
       $('amSel').value = state.adultMode;
-      $('adultHint').textContent = state.adultMode === 'napoletana' ? 'La pallina racconta la smorfia napoletana. Scegli un tema per cambiare.'
-        : 'Tema di questa partita: ' + TombolaTemi.name(state.aTheme) + (state.adultMode === 'auto' ? ' (cambia a ogni nuova partita)' : '') + moreHint(state.aTheme);
+      $('adultHint').textContent = state.adultMode === 'napoletana' ? _t('La pallina racconta la smorfia napoletana. Scegli un tema per cambiare.')
+        : _t('Tema di questa partita: ') + TombolaTemi.name(state.aTheme) + (state.adultMode === 'auto' ? _t(' (cambia a ogni nuova partita)') : '') + moreHint(state.aTheme);
       $('kidHint').textContent = state.kidSmorfia === 'tema'
-        ? 'Tema di questa partita: ' + TombolaTemi.name(state.sTheme) + (state.themeMode === 'auto' ? ' (cambia a ogni nuova partita)' : '') + moreHint(state.sTheme)
-        : 'La pallina racconta la smorfia napoletana, in versione per bambini.';
+        ? _t('Tema di questa partita: ') + TombolaTemi.name(state.sTheme) + (state.themeMode === 'auto' ? _t(' (cambia a ogni nuova partita)') : '') + moreHint(state.sTheme)
+        : _t('La pallina racconta la smorfia napoletana, in versione per bambini.');
     }
     { const ck = activeThemeKey(), cr = creditoTema(ck); $('themeCreditBox').hidden = !cr; $('themeCredit').textContent = cr; }
     $('autoMark').checked = !!state.autoMark;
@@ -1303,16 +1305,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       $('cardsMinus').disabled = locked || n <= 1;
       $('cardsPlus').disabled = locked || n >= mx;
       if (PG.open && PG.step >= 2) pgRender();
-      $('cardsLimit').textContent = locked ? 'Cartelle bloccate: la partita è iniziata'
-        : `Puoi prenderne fino a ${mx}${state.late ? '' : ', prima che inizi la partita'}`;
+      $('cardsLimit').textContent = locked ? _t('Cartelle bloccate: la partita è iniziata')
+        : _t("Puoi prenderne fino a {0}{1}", mx, state.late ? '' : _t(', prima che inizi la partita'));
     }
     $('cardsHint').textContent = isPlayer || hostPlaying()
       ? ((isPlayer && state.autoPrizes) || (hostPlaying() && autoPrizesOn())
-          ? (state.autoMark ? 'I numeri estratti si segnano da soli e anche i premi vengono assegnati da soli!' : 'Tocca i numeri sulla cartella quando escono: i premi vengono assegnati da soli!')
-          : state.autoMark ? 'I numeri estratti si segnano da soli. Chiama il premio quando lo hai!' : 'Tocca i numeri sulla cartella quando escono. Hai un premio? Chiamalo!')
+          ? (state.autoMark ? _t('I numeri estratti si segnano da soli e anche i premi vengono assegnati da soli!') : _t('Tocca i numeri sulla cartella quando escono: i premi vengono assegnati da soli!'))
+          : state.autoMark ? _t('I numeri estratti si segnano da soli. Chiama il premio quando lo hai!') : _t('Tocca i numeri sulla cartella quando escono. Hai un premio? Chiamalo!'))
       : kids() && !state.autoMark
-        ? 'Tocca i numeri sulla cartella quando escono!'
-        : 'I numeri estratti si segnano da soli.';
+        ? _t('Tocca i numeri sulla cartella quando escono!')
+        : _t('I numeri estratti si segnano da soli.');
 
     const out = new Set(state.drawn), last = state.drawn[state.drawn.length - 1];
     const ball = $('ball');
@@ -1320,7 +1322,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     ball.className = 'ball' + (last ? '' : ' empty');
     if (animate && last) { void ball.offsetWidth; ball.classList.add('pop'); }
     renderInfo(last);
-    $('counter').textContent = `Estratti: ${state.drawn.length} / ${state.max}`;
+    $('counter').textContent = _t("Estratti: {0} / {1}", state.drawn.length, state.max);
     const fine = finita();
     $('drawBtn').disabled = $('autoBtn').disabled = state.drawn.length >= state.max || fine;
     $('rileggiBtn').disabled = !state.drawn.length;
@@ -1354,7 +1356,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const si = $('sezInfo'); si.innerHTML = ''; si.hidden = !sez;
     if (sez) sezioni().forEach((g, i) => {
       const hits = g.flat().filter(n => out.has(n)).length;
-      const sp = document.createElement('span'); sp.textContent = `Sezione ${i + 1}: ${hits} su ${g.flat().length}`; sp.className = 'sc' + (i % 6) + (vinteS.has(i) ? ' vinta' : ''); si.appendChild(sp);
+      const sp = document.createElement('span'); sp.textContent = _t("Sezione {0}: {1} su {2}", i + 1, hits, g.flat().length); sp.className = 'sc' + (i % 6) + (vinteS.has(i) ? ' vinta' : ''); si.appendChild(sp);
     });
     // premio raggiunto da una sezione del gestore ma non ancora assegnato (carta/misto o urna): proposta di assegnazione
     const gw = $('gwin'); gw.hidden = true; gw.innerHTML = '';
@@ -1363,8 +1365,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const idx = nx ? sezioniCards().findIndex(g => raggiuntoDa(g, nx, state.drawn)) : -1;
       if (nx && idx >= 0) {
         gw.hidden = false;
-        const t = document.createElement('span'); t.textContent = `🏆 ${gestoreName()} ha fatto ${nx.name} con la sezione ${idx + 1}!`;
-        const b = document.createElement('button'); b.dataset.gwin = nx.n; b.dataset.sez = idx; b.textContent = 'Assegna al gestore';
+        const t = document.createElement('span'); t.textContent = _t("🏆 {0} ha fatto {1} con la sezione {2}!", gestoreName(), nx.name, idx + 1);
+        const b = document.createElement('button'); b.dataset.gwin = nx.n; b.dataset.sez = idx; b.textContent = _t('Assegna al gestore');
         gw.append(t, b);
       }
     }
@@ -1380,9 +1382,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       d.dataset.prize = p.n;
       const need = !isPlayer && !w ? prizeBlocker(p.n) : null;
       if (need) { d.classList.add('locked'); d.dataset.lock = need; }
-      if (!isPlayer) d.title = w ? 'Tocca per togliere l\'assegnazione' : need ? 'Prima va assegnato «' + need + '»' : 'Tocca per segnare il premio come assegnato';
+      if (!isPlayer) d.title = w ? _t('Tocca per togliere l\'assegnazione') : need ? _t('Prima va assegnato «') + need + '»' : _t('Tocca per segnare il premio come assegnato');
       const b = document.createElement('b'); b.textContent = p.name;
-      d.append(b, w || 'in palio');
+      d.append(b, w || _t('in palio'));
       $('prizes').appendChild(d);
     });
 
@@ -1392,7 +1394,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const m = marked(i);
       const hits = g.flat().filter(n => n && m.has(n)).length;
       const c = document.createElement('div'); c.className = 'card';
-      c.innerHTML = `<h3>Cartella ${i + 1}<em title="Numeri già segnati su questa cartella">${hits} su ${size} segnati</em></h3>`;
+      c.innerHTML = _t("<h3>Cartella {0}<em title=\"Numeri già segnati su questa cartella\">{1} su {2} segnati</em></h3>", i + 1, hits, size);
       const art = TombolaCards.artEl(g.flat().join(','), state.theme, kids() ? '1.5rem' : '1.2rem', i);
       if (art) { const h3 = c.querySelector('h3'); h3.insertBefore(art, h3.firstChild); }
       const gr = document.createElement('div'); gr.className = 'grid' + (kids() && state.cols > 3 ? ' dense' : '');
@@ -1424,7 +1426,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function renderSmorfia() {
     const el = $('smgrid'); el.innerHTML = '';
     const themed = kids() ? state.kidSmorfia === 'tema' && !!state.sTheme : (isPlayer ? !!state.aTheme : state.adultMode !== 'napoletana' && !!state.aTheme);
-    document.querySelector('#smorfiaPanel summary').textContent = themed ? '📖 Elenco completo del tema' : '📖 Tutta la smorfia napoletana';
+    document.querySelector('#smorfiaPanel summary').textContent = themed ? _t('📖 Elenco completo del tema') : _t('📖 Tutta la smorfia napoletana');
     for (let n = 1; n <= 90; n++) {
       const e = entry(n);
       const d = document.createElement('div');
@@ -1443,7 +1445,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const n = +t.dataset.n, i = +t.dataset.card;
     if (!state.drawn.includes(n)) {
       t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
-      toast(`Il ${n} non è ancora uscito! 🔍`);
+      toast(_t("Il {0} non è ancora uscito! 🔍", n));
       return;
     }
     if (!state.marks[i]) state.marks[i] = [];
@@ -1452,7 +1454,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   });
 
   // ---------- controlli ----------
-  function stopAuto() { clearTimeout(timer); timer = null; $('autoBtn').textContent = '▶ Auto'; }
+  function stopAuto() { clearTimeout(timer); timer = null; $('autoBtn').textContent = _t('▶ Auto'); }
   const autoInterval = () => Math.max(+$('speed').value, state.drawAnim ? 5500 : 0);
   // Ogni estrazione parte dopo l'intervallo scelto, ma mai prima che la voce (o l'animazione) abbia finito.
   function autoTick() {
@@ -1464,7 +1466,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function toggleAuto() {
     if (timer) return stopAuto();
     if (state.drawn.length >= state.max || finita()) return;
-    $('autoBtn').textContent = '⏸ Pausa';
+    $('autoBtn').textContent = _t('⏸ Pausa');
     timer = setTimeout(autoTick, 0);
   }
   function reset(msg) {
@@ -1474,12 +1476,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     // Ogni nuova partita riparte dal tema predefinito: i proverbi ginosini.
     if (!isPlayer) { state.adultMode = 'ginosa'; state.aTheme = ''; state.themeMode = 'ginosa-bambini'; state.sTheme = ''; }
     if (kids()) newKidTheme(); else newAdultTheme();
-    log(msg || 'Nuova partita. Buona fortuna!');
+    log(msg || _t('Nuova partita. Buona fortuna!'));
     makeCards(); dealAll(); save(); render(); broadcast();
   }
   function setMode(m) {
     if (state.mode === m) return;
-    if (state.drawn.length && !confirm('Cambiando modalità inizia una nuova partita. Continuare?')) return;
+    if (state.drawn.length && !confirm(_t('Cambiando modalità inizia una nuova partita. Continuare?'))) return;
     state.mode = m;
     state.max = m === 'kids' ? levelInfo(state.level).max : 90;
     state.drawAnim = m === 'kids';   // con i bambini l'animazione parte attiva
@@ -1492,7 +1494,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('autoBtn').onclick = toggleAuto;
   $('fineAltra').onclick = () => reset();
   $('fineChiudi').onclick = () => closeRoom();
-  $('resetBtn').onclick = () => { if (!state.drawn.length || confirm('Iniziare una nuova partita?')) reset(); };
+  $('resetBtn').onclick = () => { if (!state.drawn.length || confirm(_t('Iniziare una nuova partita?'))) reset(); };
   $('newCards').onclick = () => { makeCards(); save(); render(); };
   $('nCards').onchange = () => { makeCards(); save(); render(); };
   $('speed').onchange = () => { if (timer) { stopAuto(); toggleAuto(); } };
@@ -1500,15 +1502,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('modeClassic').onclick = () => setMode('classic');
   $('modeKids').onclick = () => setMode('kids');
   $('colsSel').onchange = () => {
-    if (state.drawn.length && !confirm('Cambiando i numeri per riga inizia una nuova partita. Continuare?')) { $('colsSel').value = state.cols; return; }
+    if (state.drawn.length && !confirm(_t('Cambiando i numeri per riga inizia una nuova partita. Continuare?'))) { $('colsSel').value = state.cols; return; }
     state.cols = +$('colsSel').value; reset();
   };
   $('maxSel').onchange = () => {
-    if (state.drawn.length && !confirm('Cambiando l\'intervallo inizia una nuova partita. Continuare?')) { $('maxSel').value = state.max; return; }
+    if (state.drawn.length && !confirm(_t('Cambiando l\'intervallo inizia una nuova partita. Continuare?'))) { $('maxSel').value = state.max; return; }
     state.max = +$('maxSel').value; reset();
   };
   $('autoMark').onchange = () => { state.autoMark = $('autoMark').checked; state.amChosen = true; checkPrizes(); save(); render(); };
-  $('autoMark').title = 'Spuntato: i numeri estratti si segnano da soli sulle tue cartelle e i premi si calcolano da soli. Non spuntato: li tocchi tu quando escono e i premi contano solo i numeri che hai segnato.';
+  $('autoMark').title = _t('Spuntato: i numeri estratti si segnano da soli sulle tue cartelle e i premi si calcolano da soli. Non spuntato: li tocchi tu quando escono e i premi contano solo i numeri che hai segnato.');
   document.addEventListener('keydown', e => {
     if (!isPlayer && state.source === 'app' && e.code === 'Space' && !/SELECT|INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); draw(); }
     if (e.key === 'Escape' && limOn) setLim(false);
@@ -1522,7 +1524,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
   const VERSION = '02.12.2026-g';
-  $('verHead').textContent = 'versione ' + VERSION; $('ver').textContent = 'versione ' + VERSION;
+  $('verHead').textContent = _t('versione {0}', VERSION); $('ver').textContent = _t('versione {0}', VERSION);
+  { const ls = TombolaI18n.selettore(); $('langBox').innerHTML = ls ? ' · ' + ls : ''; } TombolaI18n.collega($('langBox'));
   const PREFIX = 'tombola-clm-';
   const PEER_OPTS = {};
   if (Q.get('peerhost')) Object.assign(PEER_OPTS, { host: Q.get('peerhost'), port: +Q.get('peerport') || 9000, secure: Q.get('peersecure') === '1', path: '/' });
@@ -1557,7 +1560,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     openRoom(state.room.code, 0); save();
   }
   function openRoom(code, tries) {
-    if (typeof Peer === 'undefined') { roomError = 'Libreria di rete non caricata.'; renderRoom(); return; }
+    if (typeof Peer === 'undefined') { roomError = _t('Libreria di rete non caricata.'); renderRoom(); return; }
     if (peer) { try { peer.destroy(); } catch (e) {} }
     const pr = peer = new Peer(PREFIX + code, PEER_OPTS);
     pr.on('open', () => { state.room.code = code; roomError = ''; save(); renderRoom(); });
@@ -1569,7 +1572,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         else { state.room.code = newCode(); openRoom(state.room.code, 0); }
         return;
       }
-      roomError = 'Problema di rete (' + (e.type || e.message) + '). Controlla la connessione.'; renderRoom();
+      roomError = _t('Problema di rete (') + (e.type || e.message) + _t('). Controlla la connessione.'); renderRoom();
     });
     renderRoom();
   }
@@ -1584,14 +1587,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     delete R.players[token];
     const c = conns[token];
     if (c) { try { c.send({ t: 'removed', why: motivo }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 300); delete conns[token]; }
-    log(motivo === 'bye' ? `🚪 ${nome} ha lasciato la partita` : `🚪 ${nome} è stato tolto dalla stanza`);
+    log(motivo === 'bye' ? _t("🚪 {0} ha lasciato la partita", nome) : _t("🚪 {0} è stato tolto dalla stanza", nome));
     save(); renderRoom(); render(); broadcast();
   }
   function hostMsg(c, m) {
     if (!m || !state.room) return;
     if (m.t === 'join') {
       const token = String(m.token || '').slice(0, 40);
-      const name = String(m.name || '').trim().slice(0, 20) || 'Giocatore';
+      const name = String(m.name || '').trim().slice(0, 20) || _t('Giocatore');
       if (!token) return;
       if (m.viewer) {   // schermo LIM: guarda soltanto, niente cartelle
         const vt = 'v:' + token;
@@ -1602,7 +1605,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       if (!P[token]) {
         if (Object.keys(P).length >= 40) { try { c.send({ t: 'full' }); } catch (e) {} return; }
         P[token] = { name, cards: dealCards(1) };
-        log(`👋 ${name} è entrato`); nuovo = true;
+        log(_t("👋 {0} è entrato", name)); nuovo = true;
       }
       P[token].name = name; c.token = token;
       if (conns[token] && conns[token] !== c) { try { conns[token].close(); } catch (e) {} }
@@ -1627,12 +1630,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!p || !Number.isFinite(n)) return;
     n = Math.max(1, Math.min(Math.max(R.maxCards || 4, p.cards.length), Math.floor(n)));
     if (n !== p.cards.length && state.drawn.length > 0 && !R.lateCards) {
-      sendTo(token, { t: 'toast', text: 'La partita è già iniziata: le cartelle non si cambiano più' });
+      sendTo(token, { t: 'toast', text: _t('La partita è già iniziata: le cartelle non si cambiano più') });
       sendTo(token, snapshot(token)); return;
     }
     if (n > p.cards.length) { while (p.cards.length < n) p.cards.push(kids() ? kidCard(state.max, state.cols) : classicCard()); }
     else p.cards.length = n;
-    log(`🎟️ ${p.name} ora ha ${n} ${n === 1 ? 'cartella' : 'cartelle'}`);
+    log(_t("🎟️ {0} ora ha {1} {2}", p.name, n, n === 1 ? _t('cartella') : _t('cartelle')));
     save(); renderRoom(); sendTo(token, snapshot(token));
   }
   // Verifica di un premio chiamato da un giocatore (conta solo ciò che è davvero uscito).
@@ -1640,14 +1643,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function claimLocal(n, i) {
     const card = state.cards[i], pr = prizes().find(x => x.n === n);
     if (!card || !pr) return;
-    if (state.won[n]) { toast(`${pr.name} è già stato assegnato`); return; }
-    { const need = prizeBlocker(n); if (need) { toast(`Prima va chiamato «${need}»`); return; } }
+    if (state.won[n]) { toast(_t("{0} è già stato assegnato", pr.name)); return; }
+    { const need = prizeBlocker(n); if (need) { toast(_t("Prima va chiamato «{0}»", need)); return; } }
     const m = new Set(state.drawn), size = cardSize();
     const best = Math.max(...card.map(r => r.filter(x => x && m.has(x)).length));
     const total = card.flat().filter(x => x && m.has(x)).length;
-    if (!(n === size ? total === size : best >= n)) { toast('Falso allarme! Controlla bene i numeri 🧐'); return; }
-    const who = (state.hostName || '').trim() || 'Il banditore';
-    state.won[n] = `${who} · Cartella ${i + 1}`;
+    if (!(n === size ? total === size : best >= n)) { toast(_t('Falso allarme! Controlla bene i numeri 🧐')); return; }
+    const who = (state.hostName || '').trim() || _t('Il banditore');
+    state.won[n] = _t("{0} · Cartella {1}", who, i + 1);
     const text = `🎉 ${pr.name} a ${who}!`;
     log(text, true); toast(text);
     if (state.room) broadcastMsg({ t: 'toast', text });
@@ -1656,24 +1659,24 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function claim(token, n, i) {
     const p = state.room.players[token], pr = prizes().find(x => x.n === n), card = p && p.cards[i];
     if (!pr || !card) return;
-    if (autoPrizesOn()) { sendTo(token, { t: 'toast', text: 'I premi si assegnano da soli: non serve chiamarli' }); return; }
-    if (state.won[n]) { sendTo(token, { t: 'toast', text: `${pr.name} è già stato assegnato` }); return; }
-    { const need = prizeBlocker(n); if (need) { sendTo(token, { t: 'toast', text: `Prima va chiamato «${need}»` }); return; } }
+    if (autoPrizesOn()) { sendTo(token, { t: 'toast', text: _t('I premi si assegnano da soli: non serve chiamarli') }); return; }
+    if (state.won[n]) { sendTo(token, { t: 'toast', text: _t("{0} è già stato assegnato", pr.name) }); return; }
+    { const need = prizeBlocker(n); if (need) { sendTo(token, { t: 'toast', text: _t("Prima va chiamato «{0}»", need) }); return; } }
     const m = new Set(state.drawn), size = cardSize();
     const best = Math.max(...card.map(r => r.filter(x => x && m.has(x)).length));
     const total = card.flat().filter(x => x && m.has(x)).length;
     if (!(n === size ? total === size : best >= n)) {
-      sendTo(token, { t: 'toast', text: 'Falso allarme! Controlla bene i numeri 🧐' });
-      log(`❌ ${p.name}: falso allarme (${pr.name})`);
+      sendTo(token, { t: 'toast', text: _t('Falso allarme! Controlla bene i numeri 🧐') });
+      log(_t("❌ {0}: falso allarme ({1})", p.name, pr.name));
       return;
     }
-    state.won[n] = `${p.name} · Cartella ${i + 1}`;
+    state.won[n] = _t("{0} · Cartella {1}", p.name, i + 1);
     const text = `🎉 ${pr.name} a ${p.name}!`;
     log(text, true); toast(text); broadcastMsg({ t: 'toast', text });
     save(); render(); broadcast();
   }
   function closeRoom() {
-    if (!confirm('Chiudere la stanza? I giocatori verranno scollegati.')) return false;
+    if (!confirm(_t('Chiudere la stanza? I giocatori verranno scollegati.'))) return false;
     broadcastMsg({ t: 'closed', fine: finita() });
     Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
     Object.keys(conns).forEach(k => delete conns[k]);
@@ -1691,51 +1694,51 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const box = $('roomBody'); box.innerHTML = '';
     if (!state.room) {
       setStatus('');
-      box.append(el('p', 'hint', 'Crea una stanza: i giocatori entrano dal loro telefono o tablet con un codice e ricevono le cartelle. Tu estrai i numeri e controlli i premi.'));
+      box.append(el('p', 'hint', _t('Crea una stanza: i giocatori entrano dal loro telefono o tablet con un codice e ricevono le cartelle. Tu estrai i numeri e controlli i premi.')));
       const row = el('div', 'row');
-      const b = el('button', 'primary', '👥 Crea stanza'); b.onclick = createRoom;
+      const b = el('button', 'primary', _t('👥 Crea stanza')); b.onclick = createRoom;
       row.append(b); box.append(row);
       if (roomError) box.append(el('div', 'err', roomError));
       return;
     }
     const R = state.room, players = Object.entries(R.players);
     const online = players.filter(([t]) => conns[t] && conns[t].open).length;
-    setStatus(`🎙️ Conduttore · Stanza ${R.code} · ${online}/${players.length} giocatori online ·`);
+    setStatus(_t("🎙️ Conduttore · Stanza {0} · {1}/{2} giocatori online ·", R.code, online, players.length));
     const wrap = el('div', 'room');
     const left = el('div'); const qr = el('div', 'qr');
     try { const q = qrcode(0, 'M'); q.addData(roomLink()); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {}
     left.append(qr);
     const right = el('div');
-    right.append(el('div', 'hint', 'Codice stanza'), el('div', 'room-code', R.code));
+    right.append(el('div', 'hint', _t('Codice stanza')), el('div', 'room-code', R.code));
     const link = el('input'); link.type = 'text'; link.readOnly = true; link.value = roomLink(); link.style.width = '100%'; link.style.marginTop = '8px';
     link.onfocus = () => link.select();
     right.append(link);
-    right.append(el('div', 'hint', '👉 Per far entrare un giocatore: deve inquadrare il QR con la fotocamera, oppure aprire il gioco, scrivere il codice nel riquadro «Sei un giocatore?» e premere «Entra nella stanza». Vale anche per chi arriva dopo.'));
+    right.append(el('div', 'hint', _t('👉 Per far entrare un giocatore: deve inquadrare il QR con la fotocamera, oppure aprire il gioco, scrivere il codice nel riquadro «Sei un giocatore?» e premere «Entra nella stanza». Vale anche per chi arriva dopo.')));
     const vcount = Object.keys(conns).filter(k => k.startsWith('v:')).length;
     const lr = el('div', 'row');
-    const lb = el('button', null, '📺 Apri schermo LIM'); lb.onclick = () => window.open(roomLink() + '&lim=1', '_blank');
-    const lc = el('button', null, 'Copia link LIM');
-    lc.onclick = () => { try { navigator.clipboard.writeText(roomLink() + '&lim=1'); lc.textContent = '✓ Copiato'; } catch (e) {} };
-    lr.append(lb, lc, el('span', 'hint', vcount ? `${vcount} schermo LIM collegato` : 'Apri il link LIM sul computer collegato alla lavagna'));
+    const lb = el('button', null, _t('📺 Apri schermo LIM')); lb.onclick = () => window.open(roomLink() + '&lim=1', '_blank');
+    const lc = el('button', null, _t('Copia link LIM'));
+    lc.onclick = () => { try { navigator.clipboard.writeText(roomLink() + '&lim=1'); lc.textContent = _t('✓ Copiato'); } catch (e) {} };
+    lr.append(lb, lc, el('span', 'hint', vcount ? `${vcount} schermo LIM collegato` : _t('Apri il link LIM sul computer collegato alla lavagna')));
     right.append(lr);
     const row = el('div', 'row');
-    const wa = el('button', 'primary', '💬 Invita con WhatsApp'); wa.style.cssText = 'font-size:1rem;padding:10px 16px';
-    wa.onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(`Giochiamo a tombola! Entra nella stanza con questo link: ${roomLink()}\n(oppure apri il gioco e scrivi il codice ${R.code})`), '_blank'); };
-    const cp = el('button', null, '📋 Copia link');
-    cp.onclick = () => { try { navigator.clipboard.writeText(roomLink()); cp.textContent = '✓ Copiato'; } catch (e) { link.select(); } };
+    const wa = el('button', 'primary', _t('💬 Invita con WhatsApp')); wa.style.cssText = 'font-size:1rem;padding:10px 16px';
+    wa.onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(_t("Giochiamo a tombola! Entra nella stanza con questo link: {0}\n(oppure apri il gioco e scrivi il codice {1})", roomLink(), R.code)), '_blank'); };
+    const cp = el('button', null, _t('📋 Copia link'));
+    cp.onclick = () => { try { navigator.clipboard.writeText(roomLink()); cp.textContent = _t('✓ Copiato'); } catch (e) { link.select(); } };
     const sel = el('select'); for (let i = 1; i <= 6; i++) { const o = el('option', null, i); o.value = i; sel.appendChild(o); }
     sel.value = R.maxCards || 4; sel.onchange = () => { R.maxCards = +sel.value; save(); broadcast(); };
     const lab = el('label', 'hint'); lab.append('Massimo cartelle a testa: ', sel);
     const late = el('input'); late.type = 'checkbox'; late.checked = !!R.lateCards;
     late.onchange = () => { R.lateCards = late.checked; save(); broadcast(); };
     const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, 'Si possono prendere anche a partita iniziata');
-    const cl = el('button', null, 'Chiudi stanza'); cl.onclick = closeRoom;
+    const cl = el('button', null, _t('Chiudi stanza')); cl.onclick = closeRoom;
     row.append(wa, cp, lab, aiutoBtn('maxcart'), lab2, aiutoBtn('tardi'), cl); right.append(row);
     const hp = el('div', 'row');
     const hc = el('input'); hc.type = 'checkbox'; hc.checked = !!state.hostPlays;
     hc.onchange = () => { state.hostPlays = hc.checked; if (hc.checked && !state.amChosen) state.autoMark = !kids(); save(); render(); };
     const hl = el('label', 'hint'); hl.style.cssText = 'display:flex;gap:6px;align-items:center'; hl.append(hc, "🎟️ Gioco anch'io (le mie cartelle compaiono sotto il tabellone)");
-    const hn = el('input'); hn.type = 'text'; hn.maxLength = 20; hn.size = 14; hn.placeholder = 'Il mio nome'; hn.value = state.hostName || '';
+    const hn = el('input'); hn.type = 'text'; hn.maxLength = 20; hn.size = 14; hn.placeholder = _t('Il mio nome'); hn.value = state.hostName || '';
     hn.oninput = () => { state.hostName = hn.value; save(); };
     hp.append(hl, aiutoBtn('gioco'), hn); right.append(hp);
     // premi: a chiamata oppure automatici (solo se giocano tutti da dispositivo)
@@ -1747,14 +1750,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       al.append(ac, '🤖 Premi automatici: il gioco li assegna da solo (ambo, terno…) senza che i giocatori debbano chiamarli');
       ap.append(al, aiutoBtn('premiauto'));
     } else {
-      ap.append(el('span', 'hint', '🤖 I premi automatici sono disponibili solo con la modalità «Dispositivi»: con le cartelle di carta il gioco non conosce le cartelle, quindi i premi si chiamano o si controllano con il QR.'));
+      ap.append(el('span', 'hint', _t('🤖 I premi automatici sono disponibili solo con la modalità «Dispositivi»: con le cartelle di carta il gioco non conosce le cartelle, quindi i premi si chiamano o si controllano con il QR.')));
     }
     right.append(ap);
     if (roomError) right.append(el('div', 'err', roomError));
     const list = el('div', 'plist');
-    if (!players.length) list.append(el('p', 'hint', 'In attesa dei giocatori… fai scansionare il QR o condividi il codice.'));
-    players.forEach(([t, p]) => { const d = el('div'); d.append(el('span', 'dot' + (conns[t] && conns[t].open ? ' on' : '')), `${p.name} · ${p.cards.length} ${p.cards.length === 1 ? 'cartella' : 'cartelle'}`);
-      const tg = el('button', 'togli', '✕ Togli'); tg.type = 'button'; tg.title = 'Toglie questo giocatore dalla stanza: le sue cartelle non contano più'; tg.onclick = () => { if (confirm(`Togliere ${p.name} dalla stanza? Le sue cartelle non contano più.`)) rimuoviGiocatore(t, 'tolto'); };
+    if (!players.length) list.append(el('p', 'hint', _t('In attesa dei giocatori… fai scansionare il QR o condividi il codice.')));
+    players.forEach(([t, p]) => { const d = el('div'); d.append(el('span', 'dot' + (conns[t] && conns[t].open ? ' on' : '')), `${p.name} · ${p.cards.length} ${p.cards.length === 1 ? _t('cartella') : 'cartelle'}`);
+      const tg = el('button', 'togli', _t('✕ Togli')); tg.type = 'button'; tg.title = _t('Toglie questo giocatore dalla stanza: le sue cartelle non contano più'); tg.onclick = () => { if (confirm(_t("Togliere {0} dalla stanza? Le sue cartelle non contano più.", p.name))) rimuoviGiocatore(t, 'tolto'); };
       d.append(tg); list.appendChild(d); });
     right.append(list);
     wrap.append(left, right); box.append(wrap);
@@ -1770,7 +1773,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function playerConnect() {
     if (esciOra) return;
     clearTimeout(retryT); lastRx = Date.now();
-    if (typeof Peer === 'undefined') { setStatus('🔴 Libreria di rete non caricata'); return; }
+    if (typeof Peer === 'undefined') { setStatus(_t('🔴 Libreria di rete non caricata')); return; }
     setStatus('Connessione…');
     if (peer) { try { peer.destroy(); } catch (e) {} }
     const pr = peer = new Peer(PEER_OPTS);
@@ -1778,15 +1781,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const c = hostConn = pr.connect(PREFIX + ROOM_CODE, { reliable: true, serialization: 'json' });
       c.on('open', () => { c.send({ t: 'join', token: state.token, name: state.pname, viewer: LIM_VIEW }); c.send({ t: 'voce', on: voceAccesa() }); });
       c.on('data', playerMsg);
-      c.on('close', () => { if (hostConn === c) playerRetry('Connessione persa, riprovo…'); });
+      c.on('close', () => { if (hostConn === c) playerRetry(_t('Connessione persa, riprovo…')); });
     });
     pr.on('error', e => {
-      playerRetry(e.type === 'peer-unavailable' ? 'Stanza non trovata: il maestro l\'ha aperta?' : 'Problema di rete, riprovo…');
+      playerRetry(e.type === 'peer-unavailable' ? _t('Stanza non trovata: il maestro l\'ha aperta?') : _t('Problema di rete, riprovo…'));
     });
   }
   // Controllo del collegamento: se il conduttore non si fa sentire da un po' (o il telefono torna in primo piano) ci si ricollega.
   setInterval(() => {
-    if (isPlayer && pingSeen && !document.hidden && Date.now() - lastRx > PING_MS * 2.8) { lastRx = Date.now(); playerRetry('Connessione persa, riprovo…'); }
+    if (isPlayer && pingSeen && !document.hidden && Date.now() - lastRx > PING_MS * 2.8) { lastRx = Date.now(); playerRetry(_t('Connessione persa, riprovo…')); }
   }, Math.max(500, PING_MS / 2));
   function playerResync() {
     if (!isPlayer) return;
@@ -1811,17 +1814,17 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       Object.assign(state, { pmap: m.pm || null, autoPrizes: !!m.auto, mode: m.mode, max: m.max, cols: m.cols || 3, theme: m.theme || 'auto', level: m.level || '1', sTheme: m.sTheme || '', kidSmorfia: m.kidSmorfia || 'tema', aTheme: m.aTheme || '', maxCards: m.maxCards || 4, late: !!m.late, drawn: m.drawn, won: m.won, gen: m.gen, cards: m.cards });
       state.marks = state.marks.map(a => a.filter(n => state.drawn.includes(n)));
       if (!state.amChosen) state.autoMark = state.mode === 'classic';   // tombola classica: i numeri si segnano da soli (il giocatore può togliere la spunta)
-      if (!state.drawn.length) { logLines.length = 0; log('Nuova partita. Buona fortuna!'); }
-      save(); setStatus(`👤 Giocatore · 🟢 Stanza ${ROOM_CODE} · ${state.pname} · 👥 ${m.np || 1} ${(m.np || 1) === 1 ? 'giocatore' : 'giocatori'} ·`);
+      if (!state.drawn.length) { logLines.length = 0; log(_t('Nuova partita. Buona fortuna!')); }
+      save(); setStatus(_t("👤 Giocatore · 🟢 Stanza {0} · {1} · 👥 {2} {3} ·", ROOM_CODE, state.pname, m.np || 1, (m.np || 1) === 1 ? _t('giocatore') : _t('giocatori')));
       const fresh = m.drawn.length === prev + 1;
       render(fresh);
       if (fresh && !voceTracked) { voceTracked = true; TombolaStats.track('giocatore/voce-' + (voceAccesa() ? 'attiva' : 'spenta')); }
       if (fresh) { if (animCorrente) animCorrente.rivela(m.drawn[m.drawn.length - 1]); say(m.drawn[m.drawn.length - 1]); }
     } else if (m.t === 'anim') { playDrawAnimation(null, m.who); }
     else if (m.t === 'toast') { toast(m.text); log(m.text, true); }
-    else if (m.t === 'closed') { setStatus(m.fine ? '⚪ Partita finita: grazie per aver giocato!' : '⚪ La stanza è stata chiusa'); if (m.fine) toast('Partita finita: grazie per aver giocato!'); clearTimeout(retryT); hostConn = null; }
-    else if (m.t === 'removed') { setStatus(m.why === 'bye' ? '⚪ Sei uscito dalla partita' : '⚪ Chi estrae ti ha tolto dalla stanza'); clearTimeout(retryT); hostConn = null; esciOra = true; }
-    else if (m.t === 'full') { setStatus('La stanza è piena'); }
+    else if (m.t === 'closed') { setStatus(m.fine ? _t('⚪ Partita finita: grazie per aver giocato!') : _t('⚪ La stanza è stata chiusa')); if (m.fine) toast(_t('Partita finita: grazie per aver giocato!')); clearTimeout(retryT); hostConn = null; }
+    else if (m.t === 'removed') { setStatus(m.why === 'bye' ? _t('⚪ Sei uscito dalla partita') : _t('⚪ Chi estrae ti ha tolto dalla stanza')); clearTimeout(retryT); hostConn = null; esciOra = true; }
+    else if (m.t === 'full') { setStatus(_t('La stanza è piena')); }
   }
   // Se poco fa questo dispositivo era in una stanza come giocatore ma ora si è aperta la pagina normale (tasto Home, preferiti…),
   // si avvisa: quella che si vede è una partita a parte, condotta da questo dispositivo.
@@ -1831,31 +1834,31 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!u || !u.code || Date.now() - u.t > 12 * 3600 * 1000) return;
     const box = $('rejoin'); box.hidden = false; box.innerHTML = '';
     const t = document.createElement('span');
-    t.textContent = `🔗 Poco fa eri nella stanza ${u.code}${u.name ? ' come «' + u.name + '»' : ''}. Questa pagina invece è una tua partita a parte, con i comandi del conduttore.`;
-    const b1 = document.createElement('button'); b1.className = 'primary'; b1.textContent = 'Rientra nella stanza';
+    t.textContent = _t("🔗 Poco fa eri nella stanza {0}{1}. Questa pagina invece è una tua partita a parte, con i comandi del conduttore.", u.code, u.name ? _t(' come «') + u.name + '»' : '');
+    const b1 = document.createElement('button'); b1.className = 'primary'; b1.textContent = _t('Rientra nella stanza');
     b1.onclick = () => {
       let link = location.pathname + '?stanza=' + u.code;
       ['peerhost', 'peerport', 'peersecure'].forEach(k => { if (Q.get(k)) link += `&${k}=${encodeURIComponent(Q.get(k))}`; });
       location.href = link;
     };
-    const b2 = document.createElement('button'); b2.textContent = 'Resto qui';
+    const b2 = document.createElement('button'); b2.textContent = _t('Resto qui');
     b2.onclick = () => { try { localStorage.removeItem('tombola-ultima-stanza'); } catch (e) {} box.hidden = true; };
     box.append(t, b1, b2);
   }
   // ---------- aiuto contestuale: il «?» accanto alle opzioni spiega a cosa servono ----------
   const AIUTI = {
-    voce: ['🔊 Voce', 'Il dispositivo dice ad alta voce ogni numero estratto e, se «Smorfia» è attiva, anche la frase abbinata. Togli la spunta per il silenzio: i numeri restano scritti sullo schermo.'],
-    smorfia: ['💬 Smorfia', 'Con la spunta, sotto ogni numero compare (e si legge) la frase del tema scelto: i proverbi ginosini, la smorfia napoletana o un altro tema. Senza spunta vedi solo il numero.'],
-    anim: ['🎬 Animazione', 'Prima di ogni numero compare una breve scena animata in cui viene estratto. È più scenografico, ma ogni estrazione dura qualche secondo in più.'],
-    estrae: ['🧑‍🏫 Chi estrae', 'È il personaggio che compare nell\'animazione mentre estrae la pallina. È solo un effetto: non cambia i numeri che escono.'],
-    ritmo: ['⏱️ Ritmo', 'Vale con «▶ Auto»: ogni quanto esce un numero. Il successivo aspetta sempre che la voce abbia finito di leggere, quindi con le frasi lunghe può passare più tempo. Con l\'animazione passano almeno 5-6 secondi.'],
-    automark: ['✅ Segna numeri automaticamente', 'Se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono: utile per esercitarsi o per i bambini. In quel caso ambo, terno e gli altri premi contano solo i numeri che hai segnato.'],
-    sezioni: ['🧩 Tabellone a sezioni', 'Il tabellone viene diviso in blocchi da 3 righe per 5 numeri, che fanno da «cartelle» del gestore (per esempio la maestra), il quale può vincere anche lui. Scrivi un nome per il gestore e usa «Cambia gestore» per passare al successivo.'],
-    immagini: ['🖼️ Immagini sulle cartelle', 'Il disegno che compare su ogni cartella: uno diverso per ciascuna, uno solo per tutte, oppure nessuno. Aiuta i bambini a riconoscere la propria cartella.'],
-    premiauto: ['🤖 Premi automatici', 'Il gioco assegna da solo ambo, terno, quaterna, cinquina e tombola appena una cartella li raggiunge, senza che i giocatori debbano chiamarli. Funziona solo se tutti giocano da dispositivo. Se lo togli, i giocatori chiamano il premio con il pulsante «📣».'],
-    gioco: ['🎟️ Gioco anch\'io', 'Anche tu, che estrai, giochi con le tue cartelle, che compaiono sotto il tabellone. Scrivi il tuo nome per farti riconoscere dagli altri.'],
-    maxcart: ['🃏 Massimo cartelle a testa', 'Quante cartelle al massimo può prendere ogni giocatore. Più cartelle, più numeri da seguire.'],
-    tardi: ['⏰ Cartelle a partita iniziata', 'Se è spuntato, chi entra dopo l\'inizio può comunque scegliere le sue cartelle. Altrimenti le cartelle si bloccano con il primo numero estratto.']
+    voce: [_t('🔊 Voce'), _t('Il dispositivo dice ad alta voce ogni numero estratto e, se «Smorfia» è attiva, anche la frase abbinata. Togli la spunta per il silenzio: i numeri restano scritti sullo schermo.')],
+    smorfia: [_t('💬 Smorfia'), _t('Con la spunta, sotto ogni numero compare (e si legge) la frase del tema scelto: i proverbi ginosini, la smorfia napoletana o un altro tema. Senza spunta vedi solo il numero.')],
+    anim: [_t('🎬 Animazione'), _t('Prima di ogni numero compare una breve scena animata in cui viene estratto. È più scenografico, ma ogni estrazione dura qualche secondo in più.')],
+    estrae: [_t('🧑‍🏫 Chi estrae'), _t('È il personaggio che compare nell\'animazione mentre estrae la pallina. È solo un effetto: non cambia i numeri che escono.')],
+    ritmo: [_t('⏱️ Ritmo'), _t('Vale con «▶ Auto»: ogni quanto esce un numero. Il successivo aspetta sempre che la voce abbia finito di leggere, quindi con le frasi lunghe può passare più tempo. Con l\'animazione passano almeno 5-6 secondi.')],
+    automark: [_t('✅ Segna numeri automaticamente'), _t('Se è spuntato, i numeri estratti si segnano da soli sulle tue cartelle e i premi (ambo, terno…) si calcolano da soli. Se lo togli, i numeri li segni tu toccandoli quando escono: utile per esercitarsi o per i bambini. In quel caso ambo, terno e gli altri premi contano solo i numeri che hai segnato.')],
+    sezioni: [_t('🧩 Tabellone a sezioni'), _t('Il tabellone viene diviso in blocchi da 3 righe per 5 numeri, che fanno da «cartelle» del gestore (per esempio la maestra), il quale può vincere anche lui. Scrivi un nome per il gestore e usa «Cambia gestore» per passare al successivo.')],
+    immagini: [_t('🖼️ Immagini sulle cartelle'), _t('Il disegno che compare su ogni cartella: uno diverso per ciascuna, uno solo per tutte, oppure nessuno. Aiuta i bambini a riconoscere la propria cartella.')],
+    premiauto: [_t('🤖 Premi automatici'), _t('Il gioco assegna da solo ambo, terno, quaterna, cinquina e tombola appena una cartella li raggiunge, senza che i giocatori debbano chiamarli. Funziona solo se tutti giocano da dispositivo. Se lo togli, i giocatori chiamano il premio con il pulsante «📣».')],
+    gioco: [_t('🎟️ Gioco anch\'io'), _t('Anche tu, che estrai, giochi con le tue cartelle, che compaiono sotto il tabellone. Scrivi il tuo nome per farti riconoscere dagli altri.')],
+    maxcart: [_t('🃏 Massimo cartelle a testa'), _t('Quante cartelle al massimo può prendere ogni giocatore. Più cartelle, più numeri da seguire.')],
+    tardi: [_t('⏰ Cartelle a partita iniziata'), _t('Se è spuntato, chi entra dopo l\'inizio può comunque scegliere le sue cartelle. Altrimenti le cartelle si bloccano con il primo numero estratto.')]
   };
   function mostraAiuto(k) { const a = AIUTI[k]; if (!a) return; $('aiutoTit').textContent = a[0]; $('aiutoTxt').textContent = a[1]; $('aiutoSheet').hidden = false; $('aiutoOk').focus({ preventScroll: true }); }
   function chiudiAiuto() { $('aiutoSheet').hidden = true; }
@@ -1866,12 +1869,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }, true);
   $('aiutoOk').onclick = chiudiAiuto;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('aiutoSheet').hidden) chiudiAiuto(); });
-  const aiutoBtn = (k, cls) => { const b = el('button', 'aiuto' + (cls ? ' ' + cls : ''), '?'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', 'Spiegazione: ' + AIUTI[k][0]); return b; };
+  const aiutoBtn = (k, cls) => { const b = el('button', 'aiuto' + (cls ? ' ' + cls : ''), '?'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', _t('Spiegazione: ') + AIUTI[k][0]); return b; };
 
   // «Rileggi»: riascolta l'ultimo numero con il proverbio (anche con la voce vera) senza estrarne un altro.
   $('rileggiBtn').onclick = () => {
     const n = state.drawn[state.drawn.length - 1]; if (!n) return;
-    if (!$('speak').checked) { if (isPlayer) { $('speak').checked = true; send({ t: 'voce', on: voceAccesa() }); } else { toast('Attiva «Voce» per riascoltare'); return; } }
+    if (!$('speak').checked) { if (isPlayer) { $('speak').checked = true; send({ t: 'voce', on: voceAccesa() }); } else { toast(_t('Attiva «Voce» per riascoltare')); return; } }
     say(n);
   };
   // «A−» e «A+»: dimensione del testo in quattro misure (piccolo, normale, grande, molto grande), ricordata dal dispositivo.
@@ -1883,9 +1886,9 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     return v;
   }
   const testoCorrente = () => +(document.documentElement.getAttribute('data-testo') || 0);
-  const testoNome = v => ['piccolo', 'normale', 'grande', 'molto grande'][v + 1];
-  $('testoMeno').onclick = () => toast('Testo ' + testoNome(testoImposta(Math.max(-1, testoCorrente() - 1))));
-  $('testoPiu').onclick = () => toast('Testo ' + testoNome(testoImposta(Math.min(2, testoCorrente() + 1))));
+  const testoNome = v => [_t('piccolo'), _t('normale'), _t('grande'), _t('molto grande')][v + 1];
+  $('testoMeno').onclick = () => toast(_t('Testo ') + testoNome(testoImposta(Math.max(-1, testoCorrente() - 1))));
+  $('testoPiu').onclick = () => toast(_t('Testo ') + testoNome(testoImposta(Math.min(2, testoCorrente() + 1))));
   testoImposta(testoCorrente());
   // ---------- uso senza internet e installazione ----------
   // Il gioco e gli audio dei proverbi si salvano nel dispositivo: dopo la prima apertura funziona anche senza rete (per le stanze con più dispositivi serve comunque internet).
@@ -1896,8 +1899,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     riga.hidden = !ok || isPlayer; if (!ok) return;
     const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    st.textContent = (offlinePronto ? '✅ Pronto: funziona anche senza internet.' : '⏳ Sto preparando il gioco per funzionare senza internet…')
-      + (ios && !standalone ? ' Per averlo come app: tocca «Condividi» e poi «Aggiungi alla schermata Home».' : '');
+    st.textContent = (offlinePronto ? _t('✅ Pronto: funziona anche senza internet.') : _t('⏳ Sto preparando il gioco per funzionare senza internet…'))
+      + (ios && !standalone ? _t(' Per averlo come app: tocca «Condividi» e poi «Aggiungi alla schermata Home».') : '');
     bt.hidden = !installEvt || standalone;
   }
   window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; aggiornaOffline(); });
@@ -1929,38 +1932,38 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const k = state.mode === 'kids', auto = !!state.autoPrizes;
     let h = '<div class="wiz-dots">' + [1, 2, 3, 4].map(i => `<i class="${i <= PG.step ? 'on' : ''}"></i>`).join('') + '</div>';
     if (PG.step === 1) {
-      h += `<h3>Benvenuto! 👋</h3><p>Sei entrato nella stanza <b>${esc(ROOM_CODE)}</b>. Chi estrae i numeri ti vede con il nome che scrivi qui sotto. Puoi usare anche un nome di fantasia.</p>`
+      h += _t("<h3>Benvenuto! 👋</h3><p>Sei entrato nella stanza <b>{0}</b>. Chi estrae i numeri ti vede con il nome che scrivi qui sotto. Puoi usare anche un nome di fantasia.</p>", esc(ROOM_CODE))
         + '<input type="text" id="pgName" maxlength="20" placeholder="Il tuo nome" autocomplete="off" style="padding:14px;font-size:1.15rem">'
-        + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
+        + _t('<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>');
     } else if (PG.step === 2) {
       if (!state.cards.length) {
-        h += '<h3>Un attimo…</h3><p>Mi collego alla stanza e preparo le tue cartelle. Se ci mette troppo, controlla di avere internet.</p>';
+        h += _t('<h3>Un attimo…</h3><p>Mi collego alla stanza e preparo le tue cartelle. Se ci mette troppo, controlla di avere internet.</p>');
       } else {
         const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
-        h += '<h3>Quante cartelle vuoi?</h3><p>Ogni cartella ha i suoi numeri. Più cartelle hai, più possibilità hai di vincere, ma più numeri devi seguire. Se non sei sicuro, <b>2</b> vanno bene.</p>'
+        h += _t('<h3>Quante cartelle vuoi?</h3><p>Ogni cartella ha i suoi numeri. Più cartelle hai, più possibilità hai di vincere, ma più numeri devi seguire. Se non sei sicuro, <b>2</b> vanno bene.</p>')
           + `<div class="stepper" style="justify-content:center;font-size:1.6rem"><button type="button" id="pgMeno" aria-label="Meno cartelle"${locked || n <= 1 ? ' disabled' : ''}>−</button><b style="min-width:2ch;text-align:center">${n}</b><button type="button" id="pgPiu" aria-label="Più cartelle"${locked || n >= mx ? ' disabled' : ''}>+</button></div>`
-          + `<p style="text-align:center">${locked ? 'La partita è già iniziata: le cartelle non si possono più cambiare.' : 'Puoi prenderne fino a ' + mx + '.'}</p>`
-          + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
+          + `<p style="text-align:center">${locked ? _t('La partita è già iniziata: le cartelle non si possono più cambiare.') : _t('Puoi prenderne fino a ') + mx + '.'}</p>`
+          + _t('<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>');
       }
     } else if (PG.step === 3) {
       const o = (g, v, t, sub) => `<button type="button" data-pg="${g}" data-v="${v}" class="${PG[g] === v ? 'active' : ''}"><b>${t}</b><small>${sub}</small></button>`;
-      h += '<h3>Come vuoi giocare?</h3><b>🔊 Vuoi sentire la voce su questo dispositivo?</b><div class="seg">'
-        + o('voce', 'si', 'Sì, voglio sentire la voce', 'Ogni numero e la sua frase, letti da questo dispositivo')
-        + o('voce', 'no', 'No, basta lo schermo', 'Di solito la voce la fa già chi estrae i numeri')
-        + '</div><b>✅ Vuoi che l\'app segni i numeri automaticamente?</b><div class="seg">'
-        + o('auto', 'si', 'Sì, segna da sola', 'I numeri che escono si segnano sulle tue cartelle e i premi si calcolano da soli')
-        + o('auto', 'no', 'No, li segno io', 'Tocchi tu i numeri quando escono: utile per esercitarsi o per i bambini')
-        + '</div><div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>';
+      h += _t('<h3>Come vuoi giocare?</h3><b>🔊 Vuoi sentire la voce su questo dispositivo?</b><div class="seg">')
+        + o('voce', 'si', _t('Sì, voglio sentire la voce'), _t('Ogni numero e la sua frase, letti da questo dispositivo'))
+        + o('voce', 'no', _t('No, basta lo schermo'), _t('Di solito la voce la fa già chi estrae i numeri'))
+        + _t('</div><b>✅ Vuoi che l\'app segni i numeri automaticamente?</b><div class="seg">')
+        + o('auto', 'si', _t('Sì, segna da sola'), _t('I numeri che escono si segnano sulle tue cartelle e i premi si calcolano da soli'))
+        + o('auto', 'no', _t('No, li segno io'), _t('Tocchi tu i numeri quando escono: utile per esercitarsi o per i bambini'))
+        + _t('</div><div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>');
     } else {
-      h += '<h3>Come si gioca</h3><div class="wiz-box"><ol class="wiz-steps">'
-        + '<li>👀 <b>Chi estrae</b> dice i numeri: compaiono da soli sul tuo schermo, in alto.</li>'
-        + (PG.auto === 'no' ? '<li>👆 Quando esce un numero che hai sulla cartella, <b>toccalo</b> per segnarlo.</li>'
-             : '<li>✅ I numeri che escono e che hai sulla cartella si <b>segnano da soli</b>. Se preferisci segnarli tu, togli la spunta a «Segna numeri automaticamente».</li>')
-        + (auto ? '<li>🏆 I premi (ambo, terno, quaterna, cinquina, tombola) <b>arrivano da soli</b>: non devi fare niente.</li>'
-                : '<li>🏆 Quando fai ambo, terno, quaterna, cinquina o tombola, premi il pulsante <b>«📣»</b> sotto la cartella per avvisare chi estrae.</li>')
-        + '<li>🔊 La voce si accende o si spegne con la casella «Voce» sotto la pallina.</li>'
-        + '<li>📌 Non chiudere la pagina e non usare la navigazione privata: le tue cartelle restano su questo dispositivo.</li></ol></div>'
-        + '<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgFine">Ho capito, giochiamo!</button></div>';
+      h += _t('<h3>Come si gioca</h3><div class="wiz-box"><ol class="wiz-steps">')
+        + _t('<li>👀 <b>Chi estrae</b> dice i numeri: compaiono da soli sul tuo schermo, in alto.</li>')
+        + (PG.auto === 'no' ? _t('<li>👆 Quando esce un numero che hai sulla cartella, <b>toccalo</b> per segnarlo.</li>')
+             : _t('<li>✅ I numeri che escono e che hai sulla cartella si <b>segnano da soli</b>. Se preferisci segnarli tu, togli la spunta a «Segna numeri automaticamente».</li>'))
+        + (auto ? _t('<li>🏆 I premi (ambo, terno, quaterna, cinquina, tombola) <b>arrivano da soli</b>: non devi fare niente.</li>')
+                : _t('<li>🏆 Quando fai ambo, terno, quaterna, cinquina o tombola, premi il pulsante <b>«📣»</b> sotto la cartella per avvisare chi estrae.</li>'))
+        + _t('<li>🔊 La voce si accende o si spegne con la casella «Voce» sotto la pallina.</li>')
+        + _t('<li>📌 Non chiudere la pagina e non usare la navigazione privata: le tue cartelle restano su questo dispositivo.</li></ol></div>')
+        + _t('<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgFine">Ho capito, giochiamo!</button></div>');
     }
     $('wizCard').classList.remove('ciao'); $('wizCard').innerHTML = h;
     if ($('pgName')) { $('pgName').value = state.pname || ''; $('pgName').onkeydown = e => { if (e.key === 'Enter') $('pgNext').click(); }; $('pgName').focus({ preventScroll: true }); }
@@ -1970,7 +1973,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if ($('pgNext')) $('pgNext').onclick = () => {
       if (PG.step === 1) {
         const n = ($('pgName').value || '').trim();
-        if (!n) { $('pgName').focus(); toast('Scrivi il tuo nome'); return; }
+        if (!n) { $('pgName').focus(); toast(_t('Scrivi il tuo nome')); return; }
         $('joinName').value = n; $('joinBtn').click();
       }
       if (PG.step === 2) PG.auto = (state.amChosen ? !!state.autoMark : state.mode === 'classic') ? 'si' : 'no';
@@ -2007,13 +2010,13 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function checkPaperCard() {
     const out = $('chkOut'); out.innerHTML = '';
     const c = TombolaCards.cardFromId($('chkId').value);
-    if (!c) { out.append(el('div', 'err', 'Codice non valido. Esempio: C4821-3 (classica) oppure B30-4821-3 (bambini).')); return; }
+    if (!c) { out.append(el('div', 'err', _t('Codice non valido. Esempio: C4821-3 (classica) oppure B30-4821-3 (bambini).'))); return; }
     const m = new Set(state.drawn), size = c.size;
     const best = Math.max(...c.grid.map(r => r.filter(n => n && m.has(n)).length));
     const total = c.grid.flat().filter(n => n && m.has(n)).length;
     const box = el('div', 'chk-card');
     if (c.mode !== state.mode || (c.mode === 'kids' && (c.max !== state.max || c.cols !== state.cols)))
-      box.append(el('div', 'err', 'Attenzione: questa cartella è di un\'altra modalità rispetto alla partita in corso.'));
+      box.append(el('div', 'err', _t('Attenzione: questa cartella è di un\'altra modalità rispetto alla partita in corso.')));
     const card = el('div', 'card'), h = el('h3'); h.append(el('b', null, 'Cartella ' + c.id), el('em', null, `${total}/${size}`));
     const gr = el('div', 'grid' + (c.mode === 'kids' && c.cols > 3 ? ' dense' : ''));
     if (c.mode === 'kids') gr.style.gridTemplateColumns = `repeat(${c.cols}, 1fr)`;
@@ -2023,22 +2026,22 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     prizesFor(c.mode, c.cols).forEach(p => {
       const ok = p.n === size ? total === size : best >= p.n;
       const won = state.won[p.n];
-      const tag = el('span', ok ? 'ok' : 'no', (ok ? '✔ ' : '✘ ') + p.name + (won ? ' (già assegnato)' : ''));
+      const tag = el('span', ok ? 'ok' : 'no', (ok ? '✔ ' : '✘ ') + p.name + (won ? _t(' (già assegnato)') : ''));
       v.append(tag);
       if (ok && !won && c.mode === state.mode && prizeBlocker(p.n)) {
-        v.append(el('span', 'no', `(prima assegna «${prizeBlocker(p.n)}»)`));
+        v.append(el('span', 'no', _t("(prima assegna «{0}»)", prizeBlocker(p.n))));
       } else if (ok && !won && c.mode === state.mode) {
-        const b = el('button', null, 'Assegna ' + p.name);
+        const b = el('button', null, _t('Assegna ') + p.name);
         b.onclick = () => {
           state.won[p.n] = 'Cartella ' + c.id;
-          const text = `🎉 ${p.name} alla cartella ${c.id}!`;
+          const text = _t("🎉 {0} alla cartella {1}!", p.name, c.id);
           log(text, true); toast(text); if (state.room) broadcastMsg({ t: 'toast', text });
           save(); render(); broadcast(); checkPaperCard();
         };
         v.append(b);
       }
     });
-    if (!state.drawn.length) box.append(el('div', 'hint', 'Nessun numero è ancora uscito in questa partita (oppure la partita è su un altro dispositivo).'));
+    if (!state.drawn.length) box.append(el('div', 'hint', _t('Nessun numero è ancora uscito in questa partita (oppure la partita è su un altro dispositivo).')));
     box.append(v); out.append(box);
   }
   $('printBtn').onclick = () => window.open(`stampa.html?mode=${state.mode}&max=${state.max}&cols=${state.cols}&theme=${state.theme}&serie=${TombolaCards.randomSerie()}${state.stampaTab ? '&board=1' + (state.source === 'urn' ? '&tokens=1' : '') : ''}`, '_blank');
@@ -2049,38 +2052,38 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Descrizioni dettagliate di «Come giocate?» e «Estrazione dei numeri»: [titolo, testo]
   const PLAY_INFO = {
     screen: [
-      ["Come funziona", "L'app estrae i numeri e segna da sola le tue cartelle. Ambo, terno, quaterna, cinquina e tombola sono assegnati in automatico, senza che tu debba controllare nulla."],
-      ["Cosa serve", "Un solo dispositivo (computer, tablet o telefono). Per mostrarlo a tutti puoi collegarlo a una TV o a una LIM e usare la vista 📺 LIM."],
-      ["I premi", "Automatici: compaiono nel riquadro Premi con il nome della cartella che li ha fatti."],
-      ["Da sapere", "Giochi con le tue cartelle (da 1 a 6). Se vuoi far giocare altre persone, ognuna con la propria cartella, scegli Carta, Dispositivi o Mista."],
-      ["Se si interrompe", "La partita è salvata solo in questo browser: se chiudi la pagina riparte da dove era, ma si perde se cancelli i dati del sito o giochi in navigazione privata."] ],
+      [_t("Come funziona"), _t("L'app estrae i numeri e segna da sola le tue cartelle. Ambo, terno, quaterna, cinquina e tombola sono assegnati in automatico, senza che tu debba controllare nulla.")],
+      [_t("Cosa serve"), _t("Un solo dispositivo (computer, tablet o telefono). Per mostrarlo a tutti puoi collegarlo a una TV o a una LIM e usare la vista 📺 LIM.")],
+      [_t("I premi"), _t("Automatici: compaiono nel riquadro Premi con il nome della cartella che li ha fatti.")],
+      [_t("Da sapere"), _t("Giochi con le tue cartelle (da 1 a 6). Se vuoi far giocare altre persone, ognuna con la propria cartella, scegli Carta, Dispositivi o Mista.")],
+      [_t("Se si interrompe"), _t("La partita è salvata solo in questo browser: se chiudi la pagina riparte da dove era, ma si perde se cancelli i dati del sito o giochi in navigazione privata.")] ],
     paper: [
-      ["Stampa", "Stampi le cartelle dal pulsante «Stampa cartelle»: ognuna ha un codice e un QR code. I giocatori segnano i numeri a mano o con dei segnaposto."],
-      ["Controllo dei premi", "Il controllo usa i numeri usciti che l'app conosce: se estrae l'app sono tutti; se usi un sacchetto, segna sul tabellone ogni numero che esce, così l'app li ha. Quando qualcuno chiama un premio, premi «📷 Scansiona QR» e inquadra il QR sulla sua cartella (oppure digita il codice): l'app mostra la cartella con i numeri usciti e ti dice se il premio è valido."],
-      ["Cosa serve", "Una stampante e un dispositivo per chi estrae (meglio se collegato a una LIM o a un proiettore). Per scansionare i QR serve la fotocamera di quel dispositivo e il gioco aperto da internet. I giocatori non hanno bisogno di alcun dispositivo."],
-      ["I premi", "Li assegni tu, dopo il controllo, con «Assegna». Oppure tocchi il premio nel riquadro Premi per segnarlo a mano. I premi si assegnano in ordine: prima l'Ambo, poi il Terno e così via."],
-      ["Da sapere", "Controlla con la stessa modalità e gli stessi numeri per riga con cui hai stampato: se non coincidono, l'app ti avvisa."],
-      ["Se si interrompe", "I numeri usciti sono salvati solo in questo browser (si perdono con i dati del sito o in navigazione privata). Tieni un tabellone stampato su cui segnarli: è la tua copia di sicurezza."] ],
+      [_t("Stampa"), _t("Stampi le cartelle dal pulsante «Stampa cartelle»: ognuna ha un codice e un QR code. I giocatori segnano i numeri a mano o con dei segnaposto.")],
+      [_t("Controllo dei premi"), _t("Il controllo usa i numeri usciti che l'app conosce: se estrae l'app sono tutti; se usi un sacchetto, segna sul tabellone ogni numero che esce, così l'app li ha. Quando qualcuno chiama un premio, premi «📷 Scansiona QR» e inquadra il QR sulla sua cartella (oppure digita il codice): l'app mostra la cartella con i numeri usciti e ti dice se il premio è valido.")],
+      [_t("Cosa serve"), _t("Una stampante e un dispositivo per chi estrae (meglio se collegato a una LIM o a un proiettore). Per scansionare i QR serve la fotocamera di quel dispositivo e il gioco aperto da internet. I giocatori non hanno bisogno di alcun dispositivo.")],
+      [_t("I premi"), _t("Li assegni tu, dopo il controllo, con «Assegna». Oppure tocchi il premio nel riquadro Premi per segnarlo a mano. I premi si assegnano in ordine: prima l'Ambo, poi il Terno e così via.")],
+      [_t("Da sapere"), _t("Controlla con la stessa modalità e gli stessi numeri per riga con cui hai stampato: se non coincidono, l'app ti avvisa.")],
+      [_t("Se si interrompe"), _t("I numeri usciti sono salvati solo in questo browser (si perdono con i dati del sito o in navigazione privata). Tieni un tabellone stampato su cui segnarli: è la tua copia di sicurezza.")] ],
     devices: [
-      ["Come funziona", "Apri una stanza e mostri il codice o il QR. Ogni giocatore entra dal proprio telefono o tablet e sceglie quante cartelle prendere. Nella tombola classica i numeri estratti si segnano da soli sulle cartelle (con i bambini si toccano a mano, per esercizio) e i premi vengono assegnati da soli."],
-      ["Cosa serve", "Un dispositivo per ogni giocatore, con internet. Sulla Wi-Fi di una scuola la connessione tra dispositivi può essere bloccata: provala prima."],
-      ["I premi", "Assegnati in automatico, in ordine: prima l'Ambo, poi il Terno e così via; a pari merito vincono tutti. Se preferisci che li chiamino i giocatori con «📣», togli la spunta a «🤖 Premi automatici» nel pannello Multiplayer: il gioco controlla comunque ogni chiamata e chi sbaglia riceve «Falso allarme!»."],
-      ["Da sapere", "Puoi giocare anche tu con «Gioco anch'io» (nel pannello Multiplayer). Fino a 40 giocatori."],
-      ["Se si interrompe", "Se chi estrae chiude la pagina o perde internet, la stanza si riapre con lo stesso codice e i giocatori si ricollegano da soli. Se i dati del browser vanno persi (dati del sito cancellati, navigazione privata), la stanza va ricreata e i giocatori rientrano con nuove cartelle."] ],
+      [_t("Come funziona"), _t("Apri una stanza e mostri il codice o il QR. Ogni giocatore entra dal proprio telefono o tablet e sceglie quante cartelle prendere. Nella tombola classica i numeri estratti si segnano da soli sulle cartelle (con i bambini si toccano a mano, per esercizio) e i premi vengono assegnati da soli.")],
+      [_t("Cosa serve"), _t("Un dispositivo per ogni giocatore, con internet. Sulla Wi-Fi di una scuola la connessione tra dispositivi può essere bloccata: provala prima.")],
+      [_t("I premi"), _t("Assegnati in automatico, in ordine: prima l'Ambo, poi il Terno e così via; a pari merito vincono tutti. Se preferisci che li chiamino i giocatori con «📣», togli la spunta a «🤖 Premi automatici» nel pannello Multiplayer: il gioco controlla comunque ogni chiamata e chi sbaglia riceve «Falso allarme!».")],
+      [_t("Da sapere"), _t("Puoi giocare anche tu con «Gioco anch'io» (nel pannello Multiplayer). Fino a 40 giocatori.")],
+      [_t("Se si interrompe"), _t("Se chi estrae chiude la pagina o perde internet, la stanza si riapre con lo stesso codice e i giocatori si ricollegano da soli. Se i dati del browser vanno persi (dati del sito cancellati, navigazione privata), la stanza va ricreata e i giocatori rientrano con nuove cartelle.")] ],
     mixed: [
-      ["Come funziona", "È «Dispositivi» più «Carta»: chi ha il tablet entra nella stanza e chiama i premi dal suo schermo, chi ha il foglio alza la mano e tu inquadri il QR sulla sua cartella con «📷 Scansiona QR» (o digiti il codice)."],
-      ["Cosa serve", "Internet per i dispositivi e una stampante per le cartelle di carta."],
-      ["I premi", "Vince il primo premio valido, in qualunque modo sia chiamato: dal tablet, a voce con il codice o toccandolo a mano. I premi si assegnano in ordine: prima l'Ambo, poi il Terno e così via."],
-      ["Da sapere", "Un premio assegnato da un lato compare subito anche sull'altro, e sparisce dai pulsanti sulle cartelle dei giocatori. Con le cartelle di carta i premi non possono essere automatici: il gioco conosce solo le cartelle dei dispositivi."],
-      ["Se si interrompe", "Valgono le regole di Dispositivi e di Carta: dati solo nel browser di chi estrae, stanza che si riapre con lo stesso codice, tabellone stampato come copia di sicurezza."] ]
+      [_t("Come funziona"), _t("È «Dispositivi» più «Carta»: chi ha il tablet entra nella stanza e chiama i premi dal suo schermo, chi ha il foglio alza la mano e tu inquadri il QR sulla sua cartella con «📷 Scansiona QR» (o digiti il codice).")],
+      [_t("Cosa serve"), _t("Internet per i dispositivi e una stampante per le cartelle di carta.")],
+      [_t("I premi"), _t("Vince il primo premio valido, in qualunque modo sia chiamato: dal tablet, a voce con il codice o toccandolo a mano. I premi si assegnano in ordine: prima l'Ambo, poi il Terno e così via.")],
+      [_t("Da sapere"), _t("Un premio assegnato da un lato compare subito anche sull'altro, e sparisce dai pulsanti sulle cartelle dei giocatori. Con le cartelle di carta i premi non possono essere automatici: il gioco conosce solo le cartelle dei dispositivi.")],
+      [_t("Se si interrompe"), _t("Valgono le regole di Dispositivi e di Carta: dati solo nel browser di chi estrae, stanza che si riapre con lo stesso codice, tabellone stampato come copia di sicurezza.")] ]
   };
   const SRC_INFO = {
     app: [
-      ["Come funziona", "Premi «Estrai» (o la barra spaziatrice) per un numero alla volta, oppure «Auto» per estrarre a ritmo regolare. Il numero esce con la voce e la frase del tema."],
-      ["Ideale per", "Quando non hai un'urna o vuoi andare veloce, senza possibilità di errore."] ],
+      [_t("Come funziona"), _t("Premi «Estrai» (o la barra spaziatrice) per un numero alla volta, oppure «Auto» per estrarre a ritmo regolare. Il numero esce con la voce e la frase del tema.")],
+      [_t("Ideale per"), _t("Quando non hai un'urna o vuoi andare veloce, senza possibilità di errore.")] ],
     urn: [
-      ["Come funziona", "Estrai i numeri dall'urna o dal sacchetto, poi tocca il numero sul tabellone o scrivilo nel campo. Esce con voce e frase del tema, come se l'avesse estratto l'app. «Annulla ultimo» corregge un errore."],
-      ["Ideale per", "Chi vuole l'atmosfera tradizionale, magari con un bambino che pesca il numero dal sacchetto. Va bene con tutte le modalità."] ]
+      [_t("Come funziona"), _t("Estrai i numeri dall'urna o dal sacchetto, poi tocca il numero sul tabellone o scrivilo nel campo. Esce con voce e frase del tema, come se l'avesse estratto l'app. «Annulla ultimo» corregge un errore.")],
+      [_t("Ideale per"), _t("Chi vuole l'atmosfera tradizionale, magari con un bambino che pesca il numero dal sacchetto. Va bene con tutte le modalità.")] ]
   };
   function renderPlayDetail() {
     const fill = (box, info) => {
@@ -2103,7 +2106,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (needRoom && !state.room) createRoom();
     save(); render(); renderRoom();
   }
-  [['auto', '🎨 Varie (una diversa per cartella)'], ['none', 'Nessuna'], ...TombolaCards.themes.map(t => [t.key, t.emoji[0] + ' ' + t.name])]
+  [['auto', _t('🎨 Varie (una diversa per cartella)')], ['none', _t('Nessuna')], ...TombolaCards.themes.map(t => [t.key, t.emoji[0] + ' ' + t.name])]
     .forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; $('themeSel').appendChild(o); });
   $('themeSel').onchange = () => { state.theme = $('themeSel').value; save(); render(); broadcast(); };
   document.querySelectorAll('#playSeg button').forEach(b => { b.onclick = () => setPlay(b.dataset.play); });
@@ -2127,7 +2130,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('gestoreName').oninput = () => { state.gestore = $('gestoreName').value; save(); };
   $('gestoreName').onchange = () => render();
   $('sezNew').onclick = () => {
-    if (state.drawn.length && !confirm('Cambia il gestore? Le sezioni sono sempre le stesse: cambia solo il nome. Se la partita è in corso i premi già assegnati restano.')) return;
+    if (state.drawn.length && !confirm(_t('Cambia il gestore? Le sezioni sono sempre le stesse: cambia solo il nome. Se la partita è in corso i premi già assegnati restano.'))) return;
     state.gestore = ''; $('gestoreName').focus(); save(); render();
   };
   $('gwin').addEventListener('click', ev => {
@@ -2150,7 +2153,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('limExit').onclick = () => setLim(false);
   $('limAudio').onclick = () => {
     $('speak').checked = !$('speak').checked;
-    if ($('speak').checked) { try { stopVoice(); speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('Audio attivo'), { lang: 'it-IT' })); } catch (e) {} }
+    if ($('speak').checked) { try { stopVoice(); speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(_t('Audio attivo')), { lang: TombolaI18n.voce })); } catch (e) {} }
     render();
   };
 
@@ -2163,14 +2166,14 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (!pr) return;
     if (state.won[n]) {
       const later = laterAssigned(n);
-      if (later) { toast(`Prima togli «${later}»: è stato assegnato dopo`); return; }
-      if (!confirm(`Togliere l'assegnazione di "${pr.name}" (${state.won[n]})?`)) return;
+      if (later) { toast(_t("Prima togli «{0}»: è stato assegnato dopo", later)); return; }
+      if (!confirm(_t("Togliere l'assegnazione di \"{0}\" ({1})?", pr.name, state.won[n]))) return;
       delete state.won[n];
-      log(`↩ ${pr.name}: assegnazione annullata`);
+      log(_t("↩ {0}: assegnazione annullata", pr.name));
     } else {
       const need = prizeBlocker(n);
-      if (need) { toast(`Prima va assegnato «${need}»`); return; }
-      const who = prompt(`${pr.name}! Chi l'ha fatto?\n(nome o codice cartella; puoi lasciare vuoto)`, '');
+      if (need) { toast(_t("Prima va assegnato «{0}»", need)); return; }
+      const who = prompt(_t("{0}! Chi l'ha fatto?\n(nome o codice cartella; puoi lasciare vuoto)", pr.name), '');
       if (who === null) return;
       state.won[n] = who.trim().slice(0, 40) || 'assegnato';
       const text = `🎉 ${pr.name}${who.trim() ? ' a ' + who.trim().slice(0, 40) : ''}!`;
@@ -2193,7 +2196,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     // In cima i temi consigliati (i proverbi Ginosini): così, anche se sono quelli selezionati, si vede che sotto ce ne sono altri.
     const consigliati = themes.filter(t => /^ginosa/.test(t.key));
     if (consigliati.length) {
-      const g = document.createElement('optgroup'); g.label = '⭐ Consigliato';
+      const g = document.createElement('optgroup'); g.label = _t('⭐ Consigliato');
       consigliati.forEach(t => { const o = document.createElement('option'); o.value = t.key; o.textContent = t.icon + ' ' + t.name; g.appendChild(o); });
       sel.appendChild(g);
     }
@@ -2205,11 +2208,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       sel.appendChild(g);
     });
   }
-  function fillThemeSel() { fillGrouped($('kthemeSel'), [['auto', '🎲 Casuale a ogni partita']], TombolaTemi.themesFor(state.level)); }
+  function fillThemeSel() { fillGrouped($('kthemeSel'), [['auto', _t('🎲 Casuale a ogni partita')]], TombolaTemi.themesFor(state.level)); }
   TombolaTemi.LEVELS.forEach(l => { const o = document.createElement('option'); o.value = l.key; o.textContent = l.name; $('levelSel').appendChild(o); });
   $('levelSel').onchange = () => {
     const v = $('levelSel').value;
-    if (state.drawn.length && !confirm('Cambiando classe inizia una nuova partita. Continuare?')) { $('levelSel').value = state.level; return; }
+    if (state.drawn.length && !confirm(_t('Cambiando classe inizia una nuova partita. Continuare?'))) { $('levelSel').value = state.level; return; }
     state.level = v; state.themeMode = 'ginosa-bambini'; state.max = levelInfo(v).max;
     fillThemeSel(); reset();
   };
@@ -2220,7 +2223,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (state.adultMode === 'napoletana') state.aTheme = '';
     else state.aTheme = state.adultMode !== 'auto' && ok.includes(state.adultMode) ? state.adultMode : TombolaTemi.pick('adulti', state.aTheme);
   }
-  function fillAdultSel() { fillGrouped($('amSel'), [['napoletana', '🎭 Smorfia napoletana'], ['auto', '🎲 Un tema a sorpresa (cambia a ogni partita)']], TombolaTemi.themesFor('adulti')); }
+  function fillAdultSel() { fillGrouped($('amSel'), [['napoletana', _t('🎭 Smorfia napoletana')], ['auto', _t('🎲 Un tema a sorpresa (cambia a ogni partita)')]], TombolaTemi.themesFor('adulti')); }
   $('amSel').onchange = () => { state.adultMode = $('amSel').value; newAdultTheme(); save(); render(); broadcast(); };
   $('ksmSel').onchange = () => { state.kidSmorfia = $('ksmSel').value; save(); render(); broadcast(); };
 
@@ -2228,32 +2231,32 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // ---------- animazione dell'estrazione ----------
   // Chi estrae: [emoji, nome, mano (facoltativa), battute (facoltative)]. I gruppi servono al menu.
   const DRAWERS = {
-    maestra: ['👩‍🏫', 'La maestra'], maestro: ['👨‍🏫', 'Il maestro'], bimba: ['👧', 'Una bambina'], bimbo: ['👦', 'Un bambino'], nonna: ['👵', 'La nonna'], nonno: ['👴', 'Il nonno'],
-    cuoco: ['👨‍🍳', 'Il cuoco', '🤚', ['Un pizzico di fortuna!', 'Si mescola come una torta!']],
-    mago: ['🧙', 'Il mago', '🪄', ['Abracadabra!', 'Un incantesimo per il numero giusto!']],
-    fata: ['🧚', 'La fata', '✨', ['Un tocco di bacchetta magica!', 'Polvere di stelle sui numeri!']],
-    principessa: ['👸', 'La principessa', '🤚', ['Un numero degno di una principessa!', 'Che numero reale!']],
-    principe: ['🤴', 'Il principe', '🤚', ['Un numero da principe!', 'Estrae sua altezza!']],
-    supereroe: ['🦸', 'Il supereroe', '🤚', ['Il numero arriva in un lampo!', 'Alla velocità della luce!']],
-    supereroina: ['🦸‍♀️', 'La supereroina', '🤚', ['Super poteri, super numero!', 'In volo verso il sacchetto!']],
-    robot: ['🤖', 'Il robot', '🦾', ['Bip bip: calcolo in corso!', 'Estrazione casuale avviata!']],
-    astronauta: ['🧑‍🚀', 'L\'astronauta', '🧤', ['Controllo missione: si estrae!', 'Dallo spazio, un numero fortunato!']],
-    pirata: ['🏴‍☠️', 'Il pirata', '🤚', ['Il tesoro dei numeri!', 'Tutti a bordo: si estrae!']],
-    clown: ['🤡', 'Il clown', '🤚', ['Che numero buffo sta per uscire!', 'Ta-dà!']],
-    babbo: ['🎅', 'Babbo Natale', '🤚', ['Ho, ho, ho! Chi vincerà?', 'Un numero come regalo!']],
-    cane: ['🐶', 'Il cagnolino', '🐾', ['Bau! Annuso il numero giusto!', 'Scodinzolo e pesco!']],
-    gatto: ['🐱', 'Il gattino', '🐾', ['Miao! Una zampata ai numeri!', 'Fusa e numeri!']],
-    orso: ['🐻', 'L\'orsetto', '🐾', ['Pesco con la mia zampona!', 'Che numero goloso!']],
-    volpe: ['🦊', 'La volpe', '🐾', ['Un numero furbo!', 'Astuta come una volpe!']],
-    pinguino: ['🐧', 'Il pinguino', '🐾', ['Dal Polo, un numero freddo!', 'Che numero ghiacciato!']],
-    leone: ['🦁', 'Il leone', '🐾', ['Il re della savana estrae!', 'Ruggisce il numero!']],
-    panda: ['🐼', 'Il panda', '🐾', ['Mastico bambù e numeri!', 'Un numero in bianco e nero!']],
-    coniglio: ['🐰', 'Il coniglietto', '🐾', ['Salto nel sacchetto!', 'Un numero con le orecchie lunghe!']],
-    gufo: ['🦉', 'Il gufo', '🪶', ['Uhu! Un numero saggio!', 'Di notte estraggo meglio!']]
+    maestra: ['👩‍🏫', _t('La maestra')], maestro: ['👨‍🏫', _t('Il maestro')], bimba: ['👧', _t('Una bambina')], bimbo: ['👦', _t('Un bambino')], nonna: ['👵', _t('La nonna')], nonno: ['👴', _t('Il nonno')],
+    cuoco: ['👨‍🍳', _t('Il cuoco'), '🤚', [_t('Un pizzico di fortuna!'), _t('Si mescola come una torta!')]],
+    mago: ['🧙', _t('Il mago'), '🪄', ['Abracadabra!', _t('Un incantesimo per il numero giusto!')]],
+    fata: ['🧚', _t('La fata'), '✨', [_t('Un tocco di bacchetta magica!'), _t('Polvere di stelle sui numeri!')]],
+    principessa: ['👸', _t('La principessa'), '🤚', [_t('Un numero degno di una principessa!'), _t('Che numero reale!')]],
+    principe: ['🤴', _t('Il principe'), '🤚', [_t('Un numero da principe!'), _t('Estrae sua altezza!')]],
+    supereroe: ['🦸', _t('Il supereroe'), '🤚', [_t('Il numero arriva in un lampo!'), _t('Alla velocità della luce!')]],
+    supereroina: ['🦸‍♀️', _t('La supereroina'), '🤚', [_t('Super poteri, super numero!'), _t('In volo verso il sacchetto!')]],
+    robot: ['🤖', _t('Il robot'), '🦾', [_t('Bip bip: calcolo in corso!'), _t('Estrazione casuale avviata!')]],
+    astronauta: ['🧑‍🚀', _t('L\'astronauta'), '🧤', [_t('Controllo missione: si estrae!'), _t('Dallo spazio, un numero fortunato!')]],
+    pirata: ['🏴‍☠️', _t('Il pirata'), '🤚', [_t('Il tesoro dei numeri!'), _t('Tutti a bordo: si estrae!')]],
+    clown: ['🤡', _t('Il clown'), '🤚', [_t('Che numero buffo sta per uscire!'), 'Ta-dà!']],
+    babbo: ['🎅', _t('Babbo Natale'), '🤚', [_t('Ho, ho, ho! Chi vincerà?'), _t('Un numero come regalo!')]],
+    cane: ['🐶', _t('Il cagnolino'), '🐾', [_t('Bau! Annuso il numero giusto!'), _t('Scodinzolo e pesco!')]],
+    gatto: ['🐱', _t('Il gattino'), '🐾', [_t('Miao! Una zampata ai numeri!'), _t('Fusa e numeri!')]],
+    orso: ['🐻', _t('L\'orsetto'), '🐾', [_t('Pesco con la mia zampona!'), _t('Che numero goloso!')]],
+    volpe: ['🦊', _t('La volpe'), '🐾', [_t('Un numero furbo!'), _t('Astuta come una volpe!')]],
+    pinguino: ['🐧', _t('Il pinguino'), '🐾', [_t('Dal Polo, un numero freddo!'), _t('Che numero ghiacciato!')]],
+    leone: ['🦁', _t('Il leone'), '🐾', [_t('Il re della savana estrae!'), _t('Ruggisce il numero!')]],
+    panda: ['🐼', _t('Il panda'), '🐾', [_t('Mastico bambù e numeri!'), _t('Un numero in bianco e nero!')]],
+    coniglio: ['🐰', _t('Il coniglietto'), '🐾', [_t('Salto nel sacchetto!'), _t('Un numero con le orecchie lunghe!')]],
+    gufo: ['🦉', _t('Il gufo'), '🪶', [_t('Uhu! Un numero saggio!'), _t('Di notte estraggo meglio!')]]
   };
-  const DRAWER_GROUPS = [['Persone', ['maestra', 'maestro', 'bimba', 'bimbo', 'nonna', 'nonno', 'cuoco']],
-    ['Fantasia', ['mago', 'fata', 'principessa', 'principe', 'supereroe', 'supereroina', 'robot', 'astronauta', 'pirata', 'clown', 'babbo']],
-    ['Animali', ['cane', 'gatto', 'orso', 'volpe', 'pinguino', 'leone', 'panda', 'coniglio', 'gufo']]];
+  const DRAWER_GROUPS = [[_t('Persone'), ['maestra', 'maestro', 'bimba', 'bimbo', 'nonna', 'nonno', 'cuoco']],
+    [_t('Fantasia'), ['mago', 'fata', 'principessa', 'principe', 'supereroe', 'supereroina', 'robot', 'astronauta', 'pirata', 'clown', 'babbo']],
+    [_t('Animali'), ['cane', 'gatto', 'orso', 'volpe', 'pinguino', 'leone', 'panda', 'coniglio', 'gufo']]];
   (() => {
     const sel = $('drawerSel');
     const add = (box, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; box.appendChild(o); };
@@ -2280,7 +2283,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       };
       const go = (fn, ms) => T.push(setTimeout(fn, ms));
       const anim = (el, kf, opt) => { const a = el.animate(kf, opt); A.push(a); return a; };
-      const phrases = [`${d[1]} mescola i numeri!`, 'Che numero uscirà?', 'Tutti attenti!', 'Pronti? Si estrae!', ...(d[3] || [])];
+      const phrases = [_t("{0} mescola i numeri!", d[1]), _t('Che numero uscirà?'), _t('Tutti attenti!'), _t('Pronti? Si estrae!'), ...(d[3] || [])];
       $('daHand').textContent = d[2] || '🤚';
       $('daWho').textContent = d[0];
       $('daBubble').textContent = phrases[Math.floor(Math.random() * phrases.length)];
@@ -2362,10 +2365,10 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function renderMyThemes() {
     const box = $('myThemesList'); box.innerHTML = '';
-    if (!state.custom.length) box.append(el('p', 'hint', 'Nessun tema ancora: creane uno qui sotto.'));
+    if (!state.custom.length) box.append(el('p', 'hint', _t('Nessun tema ancora: creane uno qui sotto.')));
     state.custom.forEach(c => {
       const row = el('div', 'mt-item');
-      const use = el('button', null, '▶ Usa'), ed = el('button', null, '✏️ Modifica'), ex = el('button', null, '⬇️ Esporta'), del = el('button', null, '🗑️ Elimina');
+      const use = el('button', null, _t('▶ Usa')), ed = el('button', null, _t('✏️ Modifica')), ex = el('button', null, _t('⬇️ Esporta')), del = el('button', null, _t('🗑️ Elimina'));
       use.onclick = () => useCustom(c.key); ed.onclick = () => editCustom(c.key); ex.onclick = () => exportThemes([c], slugOf(c.name)); del.onclick = () => deleteCustom(c.key);
       row.append(el('b', null, '✏️ ' + c.name), el('span', 'hint', `${c.items.length} frasi`), use, ed, ex, del);
       box.appendChild(row);
@@ -2374,17 +2377,17 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   function useCustom(key) {
     if (kids()) { state.themeMode = key; newKidTheme(); } else { state.adultMode = key; newAdultTheme(); }
     save(); render(); broadcast();
-    toast('Tema attivo: ' + (TombolaTemi.name(key) || ''));
+    toast(_t('Tema attivo: ') + (TombolaTemi.name(key) || ''));
   }
   function editCustom(key) {
     const c = state.custom.find(x => x.key === key); if (!c) return;
     editingKey = key; $('mtName').value = c.name;
     $('mtText').value = c.items.map(i => i[0] === '💬' ? i[1] : i[0] + ' ' + i[1]).join('\n');
-    $('myThemesPanel').open = true; $('myEditor').open = true; $('mtMsg').textContent = 'Stai modificando «' + c.name + '».'; $('mtName').focus();
+    $('myThemesPanel').open = true; $('myEditor').open = true; $('mtMsg').textContent = _t('Stai modificando «') + c.name + '».'; $('mtName').focus();
   }
   function deleteCustom(key) {
     const c = state.custom.find(x => x.key === key); if (!c) return;
-    if (!confirm(`Eliminare il tema «${c.name}»?`)) return;
+    if (!confirm(_t("Eliminare il tema «{0}»?", c.name))) return;
     state.custom = state.custom.filter(x => x.key !== key);
     TombolaTemi.unregister(key);
     if (state.themeMode === key) state.themeMode = 'ginosa-bambini';
@@ -2394,15 +2397,15 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   $('mtSave').onclick = () => {
     const name = $('mtName').value.trim(), items = parseMyItems($('mtText').value);
-    if (!name) { $('mtMsg').textContent = 'Scrivi un nome per il tema.'; return; }
-    if (items.length < 3) { $('mtMsg').textContent = 'Servono almeno 3 frasi (una per riga).'; return; }
-    if (!editingKey && state.custom.length >= 20) { $('mtMsg').textContent = 'Hai già 20 temi: eliminane uno prima.'; return; }
+    if (!name) { $('mtMsg').textContent = _t('Scrivi un nome per il tema.'); return; }
+    if (items.length < 3) { $('mtMsg').textContent = _t('Servono almeno 3 frasi (una per riga).'); return; }
+    if (!editingKey && state.custom.length >= 20) { $('mtMsg').textContent = _t('Hai già 20 temi: eliminane uno prima.'); return; }
     const key = editingKey || 'mio-' + Date.now().toString(36);
     const t = { key, name: name.slice(0, 40), icon: '✏️', items };
     const i = state.custom.findIndex(c => c.key === key);
     if (i >= 0) state.custom[i] = t; else state.custom.push(t);
     editingKey = null; $('mtName').value = ''; $('mtText').value = '';
-    $('mtMsg').textContent = `✔ Salvato «${t.name}» con ${items.length} frasi. Premi «Usa» per attivarlo.`;
+    $('mtMsg').textContent = _t("✔ Salvato «{0}» con {1} frasi. Premi «Usa» per attivarlo.", t.name, items.length);
     save(); refillThemeMenus(); renderMyThemes(); broadcast();
   };
   // ---------- esporta e importa i miei temi ----------
@@ -2410,12 +2413,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   const ioMsg = t => { $('mtIoMsg').textContent = t; };
   const slugOf = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tema';
   function exportThemes(list, label) {
-    if (!list.length) { ioMsg('Non hai ancora temi da esportare.'); return; }
+    if (!list.length) { ioMsg(_t('Non hai ancora temi da esportare.')); return; }
     const data = { app: 'tombola-arcangelo-clemente', versione: 1, creato: new Date().toISOString(), temi: list.map(c => ({ nome: c.name, frasi: c.items.map(i => [i[0], i[1]]) })) };
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tombola-temi-${label}-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    ioMsg(`✔ File scaricato: ${list.length} ${list.length === 1 ? 'tema' : 'temi'}.`);
+    ioMsg(_t("✔ File scaricato: {0} {1}.", list.length, list.length === 1 ? _t('tema') : _t('temi')));
   }
   // I file possono arrivare da altri: via i caratteri di controllo e lunghezze limitate. I testi si mostrano sempre come testo (mai come HTML).
   const pulisci = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
@@ -2438,7 +2441,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const lista = Array.isArray(dati) ? dati : Array.isArray(dati.temi) ? dati.temi : (dati.nome || dati.name) ? [dati] : [];
       lista.forEach(t => { if (!t || typeof t !== 'object') return; const nome = pulisci(t.nome || t.name).slice(0, 40), items = frasiValide(t.frasi || t.items); if (nome && items.length >= 3) temi.push({ nome, items }); });
     } else {   // testo semplice: una frase per riga, il nome del tema è il nome del file
-      const items = frasiValide(String(testo).split('\n')), nome = pulisci(String(nomeFile).replace(/\.[^.]*$/, '')).slice(0, 40) || 'Tema importato';
+      const items = frasiValide(String(testo).split('\n')), nome = pulisci(String(nomeFile).replace(/\.[^.]*$/, '')).slice(0, 40) || _t('Tema importato');
       if (items.length >= 3) temi.push({ nome, items });
     }
     return temi;
@@ -2447,10 +2450,10 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('mtImport').onclick = () => $('mtFile').click();
   $('mtFile').onchange = async () => {
     const f = $('mtFile').files[0]; $('mtFile').value = ''; if (!f) return;
-    if (f.size > 1024 * 1024) { ioMsg('Il file è troppo grande (massimo 1 MB).'); return; }
-    let testo; try { testo = await f.text(); } catch (e) { ioMsg('Non riesco a leggere il file.'); return; }
+    if (f.size > 1024 * 1024) { ioMsg(_t('Il file è troppo grande (massimo 1 MB).')); return; }
+    let testo; try { testo = await f.text(); } catch (e) { ioMsg(_t('Non riesco a leggere il file.')); return; }
     const temi = leggiFile(testo, f.name);
-    if (!temi.length) { ioMsg('Nel file non ho trovato temi validi: servono un nome e almeno 3 frasi.'); return; }
+    if (!temi.length) { ioMsg(_t('Nel file non ho trovato temi validi: servono un nome e almeno 3 frasi.')); return; }
     let aggiunti = 0, saltati = 0;
     temi.forEach(t => {
       if (state.custom.length >= 20) { saltati++; return; }
@@ -2459,7 +2462,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       aggiunti++;
     });
     save(); refillThemeMenus(); renderMyThemes(); broadcast();
-    ioMsg(`✔ Importati ${aggiunti} ${aggiunti === 1 ? 'tema' : 'temi'}${saltati ? ` (${saltati} non importati: il limite è 20 temi)` : ''}.`);
+    ioMsg(_t("✔ Importati {0} {1}{2}.", aggiunti, aggiunti === 1 ? _t('tema') : _t('temi'), saltati ? _t(" ({0} non importati: il limite è 20 temi)", saltati) : ''));
   };
   $('mtCancel').onclick = () => { editingKey = null; $('mtName').value = ''; $('mtText').value = ''; $('mtMsg').textContent = ''; };
 
@@ -2487,12 +2490,12 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   async function startScan() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert('La fotocamera funziona solo quando il gioco è aperto da internet (https). In alternativa digita il codice scritto sulla cartella.'); return;
+      alert(_t('La fotocamera funziona solo quando il gioco è aperto da internet (https). In alternativa digita il codice scritto sulla cartella.')); return;
     }
     try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-    catch (e) { alert('Non riesco ad accedere alla fotocamera. Controlla i permessi del browser oppure digita il codice a mano.'); return; }
+    catch (e) { alert(_t('Non riesco ad accedere alla fotocamera. Controlla i permessi del browser oppure digita il codice a mano.')); return; }
     const video = $('scanVideo'); video.srcObject = camStream; await video.play().catch(() => {});
-    $('scanMsg').textContent = 'Inquadra il QR code stampato sulla cartella.'; $('scanDlg').showModal(); scanning = true;
+    $('scanMsg').textContent = _t('Inquadra il QR code stampato sulla cartella.'); $('scanDlg').showModal(); scanning = true;
     const det = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
     let Z = null, reader = null; const canvas = document.createElement('canvas');
     if (!det) { Z = await loadZX(); reader = new Z.MultiFormatReader(); reader.setHints(new Map([[Z.DecodeHintType.TRY_HARDER, true], [Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.QR_CODE]]])); }
@@ -2510,7 +2513,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       if (text) {
         const code = codeFromScan(text);
         if (code) { scanned(code); return; }
-        $('scanMsg').textContent = 'Questo QR non è una cartella della Tombola. Riprova.';
+        $('scanMsg').textContent = _t('Questo QR non è una cartella della Tombola. Riprova.');
       }
       setTimeout(tick, 200);
     };
@@ -2546,7 +2549,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     W.stampa = 'si'; W.io = 'no'; W.anim = who === 'bambini' ? 'si' : 'no'; W.auto = 'no'; W.ritmo = '5000';
     W.lim = 'no'; W.src = 'app'; W.play = who === 'bambini' ? 'paper' : 'screen';
   }
-  const wizTemaNome = k => k === 'napoletana' ? 'Smorfia napoletana' : k === 'auto' ? 'Un tema a sorpresa' : (TombolaTemi.name(k) || k);
+  const wizTemaNome = k => k === 'napoletana' ? _t('Smorfia napoletana') : k === 'auto' ? _t('Un tema a sorpresa') : (TombolaTemi.name(k) || k);
   function wizOpt(group, val, title, sub, ideal) {
     return `<button type="button" data-g="${group}" data-v="${val}" class="${String(W[group]) === String(val) ? 'active' : ''}"><b>${title}</b><small>${sub}</small>${ideal ? `<small class="ideal">${ideal}</small>` : ''}</button>`;
   }
@@ -2556,7 +2559,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (st === 'ciao') {
       $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><svg class="logo" width="92" height="92" role="img" aria-label="Tombola" style="margin:0 auto"><use href="#logoTombola"/></svg><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
         + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
-        + '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>';
+        + _t('<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>');
       $('wizStart').onclick = () => { W.step = 1; wizRender(); };
       $('wizSkip').onclick = wizSalta;
       $('wizStart').focus({ preventScroll: true });
@@ -2564,90 +2567,90 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     }
     let h = '<div class="wiz-dots">' + lista.slice(1).map((_, i) => `<i class="${i + 1 <= W.step ? 'on' : ''}"></i>`).join('') + '</div>';
     if (st === 'who') {
-      h += '<h3>Per chi giochiamo?</h3><p>Rispondo a poche domande e preparo il gioco per te. Potrai cambiare tutto dopo.</p><div class="seg">'
-        + wizOpt('who', 'adulti', '👨‍👩‍👧 Famiglia e amici', 'Adulti e ragazzi: a casa, a una festa o a distanza')
-        + wizOpt('who', 'bambini', '🧒 Bambini', 'A scuola o a una festa, con le frasi e i numeri adatti alla classe')
+      h += _t('<h3>Per chi giochiamo?</h3><p>Rispondo a poche domande e preparo il gioco per te. Potrai cambiare tutto dopo.</p><div class="seg">')
+        + wizOpt('who', 'adulti', _t('👨‍👩‍👧 Famiglia e amici'), _t('Adulti e ragazzi: a casa, a una festa o a distanza'))
+        + wizOpt('who', 'bambini', _t('🧒 Bambini'), _t('A scuola o a una festa, con le frasi e i numeri adatti alla classe'))
         + '</div>';
-      if (k) h += '<label class="hint">Che classe? <select id="wizLevel">' + TombolaTemi.LEVELS.map(l => `<option value="${l.key}"${l.key === W.level ? ' selected' : ''}>${l.name}</option>`).join('') + '</select></label>';
+      if (k) h += _t('<label class="hint">Che classe? <select id="wizLevel">') + TombolaTemi.LEVELS.map(l => `<option value="${l.key}"${l.key === W.level ? ' selected' : ''}>${l.name}</option>`).join('') + '</select></label>';
     } else if (st === 'how') {
-      h += '<h3>Come giocate?</h3><div class="seg">'
-        + wizOpt('play', 'screen', '💻 Un solo schermo', 'Computer, tablet o LIM: le cartelle sono sullo schermo', k ? 'Ideale per: la classe con la LIM' : 'Ideale per: una persona sola o la famiglia davanti a uno schermo')
-        + wizOpt('play', 'paper', '📄 Cartelle di carta', 'Stampi le cartelle: ognuno segna i numeri a mano' + (k ? ' o con dei segnaposto' : ''), 'Ideale per: tanti giocatori senza dispositivi')
-        + wizOpt('play', 'devices', '📱 Ognuno col proprio telefono o tablet', 'Si entra con un codice o un QR e il gioco controlla i premi', 'Ideale per: gruppi con un dispositivo a testa o giochi a distanza')
-        + wizOpt('play', 'mixed', '🔀 Un po\' su carta e un po\' su dispositivo', 'Chi ha un tablet entra nella stanza, gli altri hanno il foglio', '')
+      h += _t('<h3>Come giocate?</h3><div class="seg">')
+        + wizOpt('play', 'screen', _t('💻 Un solo schermo'), _t('Computer, tablet o LIM: le cartelle sono sullo schermo'), k ? _t('Ideale per: la classe con la LIM') : _t('Ideale per: una persona sola o la famiglia davanti a uno schermo'))
+        + wizOpt('play', 'paper', _t('📄 Cartelle di carta'), _t('Stampi le cartelle: ognuno segna i numeri a mano') + (k ? _t(' o con dei segnaposto') : ''), _t('Ideale per: tanti giocatori senza dispositivi'))
+        + wizOpt('play', 'devices', _t('📱 Ognuno col proprio telefono o tablet'), _t('Si entra con un codice o un QR e il gioco controlla i premi'), _t('Ideale per: gruppi con un dispositivo a testa o giochi a distanza'))
+        + wizOpt('play', 'mixed', _t('🔀 Un po\' su carta e un po\' su dispositivo'), _t('Chi ha un tablet entra nella stanza, gli altri hanno il foglio'), '')
         + '</div>';
     } else if (st === 'stanza') {
-      h += '<h3>Giocate con più dispositivi</h3>'
-        + '<div class="wiz-box"><b>👤 Chi estrae i numeri?</b><p>Li estrai <b>tu</b>, da questo dispositivo: tu sei il <b>conduttore</b>. Premi «Estrai» (o «Auto») e ogni numero compare da solo sui dispositivi di tutti. Gli altri non devono premere niente: guardano e segnano la loro cartella.</p></div>'
-        + '<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">'
-        + '<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>'
-        + '<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>'
-        + '<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante <b>«Invita con WhatsApp»</b>.</li>'
-        + '<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>'
-        + '<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>'
-        + '<b>Giochi anche tu?</b><div class="seg">'
-        + wizOpt('io', 'si', '🙋 Sì, gioco anch\'io', 'Le mie cartelle compaiono sotto il tabellone')
-        + wizOpt('io', 'no', '🎙️ No, faccio solo il conduttore', 'Estraggo i numeri e controllo i premi')
+      h += _t('<h3>Giocate con più dispositivi</h3>')
+        + _t('<div class="wiz-box"><b>👤 Chi estrae i numeri?</b><p>Li estrai <b>tu</b>, da questo dispositivo: tu sei il <b>conduttore</b>. Premi «Estrai» (o «Auto») e ogni numero compare da solo sui dispositivi di tutti. Gli altri non devono premere niente: guardano e segnano la loro cartella.</p></div>')
+        + _t('<div class="wiz-box"><b>📱 Come entrano gli altri giocatori?</b><ol class="wiz-steps">')
+        + _t('<li>Quando finisci la guida, qui appaiono un <b>QR</b> e un <b>codice</b> di 4 lettere (per esempio MWAC): è la «stanza».</li>')
+        + _t('<li>Ogni giocatore, dal suo telefono o tablet, <b>inquadra il QR con la fotocamera</b>. Si apre il gioco e basta.</li>')
+        + _t('<li>Se non riesce con il QR: apre l\'indirizzo del gioco, scrive il <b>codice</b> nel riquadro «Sei un giocatore?» e preme <b>«Entra nella stanza»</b>. Oppure tu gli mandi il link col pulsante <b>«Invita con WhatsApp»</b>.</li>')
+        + _t('<li>Scrive il suo <b>nome</b> (anche di fantasia), sceglie quante cartelle vuole e preme <b>«Entra»</b>. Fatto!</li></ol></div>')
+        + _t('<div class="wiz-box"><b>➕ Arriva un altro giocatore?</b><p>Va benissimo, anche a partita iniziata: fallo entrare allo stesso modo, con lo stesso QR o lo stesso codice. Per fargli prendere le cartelle quando la partita è già cominciata, spunta «Si possono prendere anche a partita iniziata» nella sezione Multiplayer.</p></div>')
+        + _t('<b>Giochi anche tu?</b><div class="seg">')
+        + wizOpt('io', 'si', _t('🙋 Sì, gioco anch\'io'), _t('Le mie cartelle compaiono sotto il tabellone'))
+        + wizOpt('io', 'no', _t('🎙️ No, faccio solo il conduttore'), _t('Estraggo i numeri e controllo i premi'))
         + '</div>';
     } else if (st === 'stampa') {
-      h += '<h3>Vuoi stampare cartelle e tabellone?</h3><p>Le cartelle di carta si stampano da una pagina apposita, dove puoi stampare anche il tabellone per segnare i numeri usciti.</p><div class="seg">'
-        + wizOpt('stampa', 'si', '🖨️ Sì, voglio stampare', 'Ti porto subito alla sezione «Cartelle di carta», con il tabellone già spuntato', 'Consigliato se non hai ancora le cartelle')
-        + wizOpt('stampa', 'no', '✅ No, le ho già', 'Vai direttamente alla sezione dove si estraggono i numeri')
+      h += _t('<h3>Vuoi stampare cartelle e tabellone?</h3><p>Le cartelle di carta si stampano da una pagina apposita, dove puoi stampare anche il tabellone per segnare i numeri usciti.</p><div class="seg">')
+        + wizOpt('stampa', 'si', _t('🖨️ Sì, voglio stampare'), _t('Ti porto subito alla sezione «Cartelle di carta», con il tabellone già spuntato'), _t('Consigliato se non hai ancora le cartelle'))
+        + wizOpt('stampa', 'no', _t('✅ No, le ho già'), _t('Vai direttamente alla sezione dove si estraggono i numeri'))
         + '</div>';
     } else if (st === 'draw') {
-      h += '<h3>Come estraete i numeri?</h3><div class="seg">'
-        + wizOpt('src', 'app', '🎰 Li estrae l\'app', 'A caso, con la voce che li legge. Se giocate con la carta, l\'app controlla i premi quando qualcuno li chiama', 'Consigliato: veloce e senza errori')
-        + wizOpt('src', 'urn', '🪣 Sacchetto o urna con i numeri veri', 'Estrai a mano e segni il numero sul tabellone dell\'app', 'Ideale per: l\'atmosfera tradizionale. Segna ogni numero sul tabellone: così l\'app controlla anche i premi')
+      h += _t('<h3>Come estraete i numeri?</h3><div class="seg">')
+        + wizOpt('src', 'app', _t('🎰 Li estrae l\'app'), _t('A caso, con la voce che li legge. Se giocate con la carta, l\'app controlla i premi quando qualcuno li chiama'), _t('Consigliato: veloce e senza errori'))
+        + wizOpt('src', 'urn', _t('🪣 Sacchetto o urna con i numeri veri'), _t('Estrai a mano e segni il numero sul tabellone dell\'app'), _t('Ideale per: l\'atmosfera tradizionale. Segna ogni numero sul tabellone: così l\'app controlla anche i premi'))
         + '</div>';
     } else if (st === 'anim') {
-      h += '<h3>Vuoi l\'animazione?</h3><p>Prima di ogni numero compare una breve scena animata in cui il numero viene estratto. Fa festa, ma dura qualche secondo in più.</p><div class="seg">'
-        + wizOpt('anim', 'si', '🎬 Sì, con l\'animazione', 'Una breve scena per ogni numero estratto', k ? 'Piace molto ai bambini' : '')
-        + wizOpt('anim', 'no', '⚡ No, solo la pallina', 'Il numero compare subito: più veloce', '')
+      h += _t('<h3>Vuoi l\'animazione?</h3><p>Prima di ogni numero compare una breve scena animata in cui il numero viene estratto. Fa festa, ma dura qualche secondo in più.</p><div class="seg">')
+        + wizOpt('anim', 'si', _t('🎬 Sì, con l\'animazione'), _t('Una breve scena per ogni numero estratto'), k ? _t('Piace molto ai bambini') : '')
+        + wizOpt('anim', 'no', _t('⚡ No, solo la pallina'), _t('Il numero compare subito: più veloce'), '')
         + '</div>';
     } else if (st === 'auto') {
       const rit = (v, t, sub) => wizOpt('ritmo', v, t, sub, '');
-      h += '<h3>Estrazione manuale o automatica?</h3><div class="seg">'
-        + wizOpt('auto', 'no', '✋ Premo io «Estrai»', 'Decidi tu quando esce il numero successivo', 'Ideale per: commentare ogni numero, giocare con calma')
-        + wizOpt('auto', 'si', '🤖 Automatica', 'I numeri escono da soli, uno dopo l\'altro. Si ferma con «Pausa»', 'Ideale per: la classe con la LIM, quando non vuoi occuparti dei numeri')
+      h += _t('<h3>Estrazione manuale o automatica?</h3><div class="seg">')
+        + wizOpt('auto', 'no', _t('✋ Premo io «Estrai»'), _t('Decidi tu quando esce il numero successivo'), _t('Ideale per: commentare ogni numero, giocare con calma'))
+        + wizOpt('auto', 'si', _t('🤖 Automatica'), _t('I numeri escono da soli, uno dopo l\'altro. Si ferma con «Pausa»'), _t('Ideale per: la classe con la LIM, quando non vuoi occuparti dei numeri'))
         + '</div>';
       if (W.auto === 'si') {
-        h += '<b>Ogni quanto esce un numero?</b><div class="seg">'
-          + rit('2500', '🐇 Veloce', 'Circa 2,5 secondi tra un numero e l\'altro')
-          + rit('5000', '🚶 Normale', 'Circa 5 secondi')
-          + rit('8000', '🐢 Lento', 'Circa 8 secondi: per chi ha bisogno di tempo')
-          + '</div><p>Il numero successivo aspetta sempre che la voce abbia finito di leggere' + (W.anim === 'si' ? ', e con l\'animazione passano almeno 5-6 secondi' : '') + '.</p>';
+        h += _t('<b>Ogni quanto esce un numero?</b><div class="seg">')
+          + rit('2500', _t('🐇 Veloce'), _t('Circa 2,5 secondi tra un numero e l\'altro'))
+          + rit('5000', _t('🚶 Normale'), _t('Circa 5 secondi'))
+          + rit('8000', _t('🐢 Lento'), _t('Circa 8 secondi: per chi ha bisogno di tempo'))
+          + _t('</div><p>Il numero successivo aspetta sempre che la voce abbia finito di leggere') + (W.anim === 'si' ? _t(', e con l\'animazione passano almeno 5-6 secondi') : '') + '.</p>';
       }
     } else if (st === 'lim') {
-      h += '<h3>Vuoi usare la LIM?</h3><p>La LIM, o un proiettore, mostra il tabellone grande: tutti vedono i numeri man mano che escono, anche da lontano.</p><div class="seg">'
-        + wizOpt('lim', 'si', '📺 Sì, uso la LIM o il proiettore', 'Apro il tabellone grande a schermo intero. Per tornare indietro si preme «Esci dalla vista LIM»', k ? 'Ideale per: la classe' : '')
-        + wizOpt('lim', 'no', '🙅 No, basta lo schermo di questo dispositivo', '')
+      h += _t('<h3>Vuoi usare la LIM?</h3><p>La LIM, o un proiettore, mostra il tabellone grande: tutti vedono i numeri man mano che escono, anche da lontano.</p><div class="seg">')
+        + wizOpt('lim', 'si', _t('📺 Sì, uso la LIM o il proiettore'), _t('Apro il tabellone grande a schermo intero. Per tornare indietro si preme «Esci dalla vista LIM»'), k ? _t('Ideale per: la classe') : '')
+        + wizOpt('lim', 'no', _t('🙅 No, basta lo schermo di questo dispositivo'), '')
         + '</div>';
     } else if (st === 'tema') {
       h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere. Toccando il menu trovi tutti gli altri temi, anche per le materie della scuola.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
         + `<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`;
     } else {
-      const nome = { screen: 'Un solo schermo', paper: 'Cartelle di carta', devices: 'Ogni giocatore col proprio dispositivo', mixed: 'Carta e dispositivi' }[W.play];
+      const nome = { screen: _t('Un solo schermo'), paper: _t('Cartelle di carta'), devices: _t('Ogni giocatore col proprio dispositivo'), mixed: _t('Carta e dispositivi') }[W.play];
       const cl = k ? (TombolaTemi.LEVELS.find(l => l.key === W.level) || {}).name : '';
-      h += '<h3>Tutto pronto</h3><div class="wiz-sum">'
-        + `<div>👥 <b>${k ? 'Bambini' : 'Famiglia e amici'}</b>${cl ? ' · ' + cl : ''}</div>`
+      h += _t('<h3>Tutto pronto</h3><div class="wiz-sum">')
+        + `<div>👥 <b>${k ? _t('Bambini') : _t('Famiglia e amici')}</b>${cl ? ' · ' + cl : ''}</div>`
         + `<div>🎲 <b>${nome}</b></div>`
-        + ((W.play === 'devices' || W.play === 'mixed') ? `<div>🙋 ${W.io === 'si' ? 'Giochi anche tu' : 'Tu fai il conduttore'}: estrai i numeri e fai entrare gli altri con il QR o il codice</div>` : '')
-        + ((W.play === 'paper' || W.play === 'mixed') ? `<div>🖨️ ${W.stampa === 'si' ? 'Da stampare: <b>cartelle e tabellone</b>' : 'Cartelle già pronte'}</div>` : '')
-        + `<div>${W.lim === 'si' ? '📺 <b>Tabellone grande sulla LIM</b>' : '📺 Senza LIM'}</div>`
-        + (W.src === 'app' ? `<div>${W.anim === 'si' ? '🎬 <b>Con l\'animazione</b>' : '⚡ Senza animazione'}</div><div>${W.auto === 'si' ? '🤖 <b>Estrazione automatica</b> · ritmo ' + ({ '2500': 'veloce', '5000': 'normale', '8000': 'lento' }[W.ritmo]) : '✋ Premi tu «Estrai» a ogni numero'}</div>` : '')
-        + `<div>${W.src === 'app' ? '🎰 <b>Estrae l\'app</b>' : '🪣 <b>Sacchetto o urna con i numeri veri</b>'}</div>`
-        + `<div>🗣️ Tema: <b>${wizTemaNome(W.tema)}</b></div>`
-        + '</div><p>Poi premi «Estrai» per cominciare.</p>';
+        + ((W.play === 'devices' || W.play === 'mixed') ? _t("<div>🙋 {0}: estrai i numeri e fai entrare gli altri con il QR o il codice</div>", W.io === 'si' ? _t('Giochi anche tu') : _t('Tu fai il conduttore')) : '')
+        + ((W.play === 'paper' || W.play === 'mixed') ? `<div>🖨️ ${W.stampa === 'si' ? _t('Da stampare: <b>cartelle e tabellone</b>') : _t('Cartelle già pronte')}</div>` : '')
+        + `<div>${W.lim === 'si' ? _t('📺 <b>Tabellone grande sulla LIM</b>') : _t('📺 Senza LIM')}</div>`
+        + (W.src === 'app' ? `<div>${W.anim === 'si' ? _t('🎬 <b>Con l\'animazione</b>') : _t('⚡ Senza animazione')}</div><div>${W.auto === 'si' ? _t('🤖 <b>Estrazione automatica</b> · ritmo ') + _t({ '2500': 'veloce', '5000': 'normale', '8000': 'lento' }[W.ritmo]) : _t('✋ Premi tu «Estrai» a ogni numero')}</div>` : '')
+        + `<div>${W.src === 'app' ? _t('🎰 <b>Estrae l\'app</b>') : _t('🪣 <b>Sacchetto o urna con i numeri veri</b>')}</div>`
+        + _t("<div>🗣️ Tema: <b>{0}</b></div>", wizTemaNome(W.tema))
+        + _t('</div><p>Poi premi «Estrai» per cominciare.</p>');
     }
-    h += '<div class="wiz-nav"><span>' + (W.step > 1 ? '<button type="button" id="wizBack">← Indietro</button>' : '<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>') + '</span>'
-      + (st === 'fine' ? '<button type="button" class="primary" id="wizGo">Inizia a giocare</button>' : '<button type="button" class="primary" id="wizNext">Avanti →</button>') + '</div>';
+    h += '<div class="wiz-nav"><span>' + (W.step > 1 ? _t('<button type="button" id="wizBack">← Indietro</button>') : _t('<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button>')) + '</span>'
+      + (st === 'fine' ? _t('<button type="button" class="primary" id="wizGo">Inizia a giocare</button>') : _t('<button type="button" class="primary" id="wizNext">Avanti →</button>')) + '</div>';
     $('wizCard').innerHTML = h;
     $('wizCard').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'who') wizDefaults(v); else W[g] = v; wizRender(); }; });
     if ($('wizLevel')) $('wizLevel').onchange = () => { W.level = $('wizLevel').value; };
     if ($('wizTema')) {
       const sel = $('wizTema');
-      if (k) fillGrouped(sel, [['auto', '🎲 Casuale a ogni partita']], TombolaTemi.themesFor(W.level));
-      else fillGrouped(sel, [['napoletana', '🎭 Smorfia napoletana'], ['auto', '🎲 Un tema a sorpresa (cambia a ogni partita)']], TombolaTemi.themesFor('adulti'));
+      if (k) fillGrouped(sel, [['auto', _t('🎲 Casuale a ogni partita')]], TombolaTemi.themesFor(W.level));
+      else fillGrouped(sel, [['napoletana', _t('🎭 Smorfia napoletana')], ['auto', _t('🎲 Un tema a sorpresa (cambia a ogni partita)')]], TombolaTemi.themesFor('adulti'));
       if (![...sel.options].some(o => o.value === W.tema)) W.tema = k ? 'ginosa-bambini' : 'ginosa';
       sel.value = W.tema;
       sel.onchange = () => { W.tema = sel.value; };
@@ -2668,7 +2671,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const mostra = !isPlayer && !LIM_VIEW && !limOn && !drawVisible && db.offsetParent !== null;
     fisso.hidden = !mostra; document.body.classList.toggle('estrai-fisso', mostra);
     fb.disabled = db.disabled;
-    fb.textContent = state.drawn.length ? `🎲 Estrai · ultimo: ${state.drawn[state.drawn.length - 1]}` : '🎲 Estrai';
+    fb.textContent = state.drawn.length ? _t("🎲 Estrai · ultimo: {0}", state.drawn[state.drawn.length - 1]) : _t('🎲 Estrai');
   }
   try {
     new IntersectionObserver(es => { drawVisible = es[0].isIntersecting; aggiornaFisso(); }).observe($('drawBtn'));
@@ -2680,7 +2683,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const u = $('ultimoFisso'); if (!u) return;
     const n = state.drawn[state.drawn.length - 1];
     const mostra = isPlayer && !LIM_VIEW && !ballVisible && !!n;
-    u.hidden = !mostra; if (mostra) { u.textContent = n; u.setAttribute('aria-label', 'Ultimo numero estratto: ' + n); }
+    u.hidden = !mostra; if (mostra) { u.textContent = n; u.setAttribute('aria-label', _t('Ultimo numero estratto: ') + n); }
   }
   try { new IntersectionObserver(es => { ballVisible = es[0].isIntersecting; aggiornaUltimo(); }).observe($('ball')); } catch (e) {}
   function wizOpen(daSola) {
@@ -2692,7 +2695,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   }
   function wizApply() {
     const daRifare = state.drawn.length > 0;
-    if (daRifare && !confirm('L\'impostazione guidata inizia una nuova partita. Continuare?')) return;
+    if (daRifare && !confirm(_t('L\'impostazione guidata inizia una nuova partita. Continuare?'))) return;
     wizClose();
     const k = W.who === 'bambini';
     if (daRifare) reset();
@@ -2718,11 +2721,11 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   $('wizBtn').onclick = () => wizOpen();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('wizard').hidden) wizClose(); });
   if (isPlayer) {
-    log('In attesa dei numeri…');
+    log(_t('In attesa dei numeri…'));
     startPlayer();
   } else {
     if (!state.cards.length) makeCards(); else $('nCards').value = state.cards.length;
-    log(state.drawn.length ? 'Partita ripresa.' : 'Premi "Estrai" per iniziare.');
+    log(state.drawn.length ? _t('Partita ripresa.') : _t('Premi "Estrai" per iniziare.'));
     render();
     renderRoom();
     if (state.room) openRoom(state.room.code, 0);
@@ -2739,7 +2742,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (code) {
       $('chkId').value = code;
       if (state.play === 'paper' || state.play === 'mixed') { checkPaperCard(); $('chkOut').scrollIntoView({ block: 'center' }); }
-      else toast('Cartella ' + code + ': per controllarla scegli la modalità Carta o Mista in «Come giocate?»');
+      else toast(_t('Cartella {0}: per controllarla scegli la modalità Carta o Mista in «Come giocate?»', code));
     }
   }
 })();
