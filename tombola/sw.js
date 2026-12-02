@@ -3,7 +3,7 @@
 // Audio dei proverbi: salvati dalla pagina nel dispositivo e serviti da qui, anche a pezzi (Safari li chiede così).
 const COPIE = 'tombola-copie-v1';
 const AUDIO = 'tombola-audio-v2';
-const BASE = ['./', 'index.html', 'temi.js', 'cartelle.js', 'analytics.js', 'i18n.js', 'lang/en.js', 'stampa.html', 'privacy.html',
+const BASE = ['./', 'index.html', 'temi.js', 'cartelle.js', 'analytics.js', 'i18n.js', 'lang/en.js', 'lang/es.js', 'lang/de.js', 'lang/pt.js', 'stampa.html', 'privacy.html',
   'lib/peerjs.min.js', 'lib/qrcode.js', 'lib/zxing.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {

@@ -620,5 +620,7 @@
 "grande": "large",
 "veloce": "fast",
 "lento": "slow",
-"versione {0}": "version {0}"
+"versione {0}": "version {0}",
+"＋ segna": "＋ mark",
+"🔒 prima ": "🔒 first "
 });})();

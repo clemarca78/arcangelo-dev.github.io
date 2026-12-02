@@ -9,7 +9,7 @@
     de: { n: 'Deutsch', voce: 'de-DE' },
     pt: { n: 'Português (Brasil)', voce: 'pt-BR' }
   };
-  const DISPONIBILI = ['it', 'en'];   // le lingue con traduzione pronta (si aggiungono qui man mano)
+  const DISPONIBILI = ['it', 'en', 'es', 'de', 'pt'];   // le lingue con traduzione pronta (si aggiungono qui man mano)
   const q = new URLSearchParams(location.search);
   const salva = l => { try { localStorage.setItem('tombola-lingua', l); } catch (e) {} };
   let lang = 'it';
