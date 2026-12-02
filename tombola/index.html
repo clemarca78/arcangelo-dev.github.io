@@ -1046,15 +1046,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Qui l'elenco dei numeri che hanno già la registrazione; per gli altri legge la voce del dispositivo. Si aggiunge al caricamento di nuovi file.
   const AUDIO_GINOSA = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 36, 37, 38, 39, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 178, 191, 192, 193, 194, 195, 197, 199, 200, 202, 204, 205, 207, 208, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256]);
   // Le voci: chi ha registrato quali proverbi (intervalli di numeri). Compaiono nella riga di credito del tema, solo se hanno almeno un audio.
-  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], [_t("Francesco Di Croce"), 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Marialuisa Pastore", 121, 130], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 178, 178], ["Cosimo Volpe", 256, 256]];
+  const LETTORI_GINOSA = [["Vincenzo D'Angelo", 1, 15], ["Giuseppe Zicari", 16, 20], ["Vincenzo Moro", 36, 40], ["Maurizio Vizzielli", 51, 55], ["Carmelo Clemente", 56, 60], ["Francesco Di Croce", 61, 65], ["Donatella Ardito", 66, 70], ["Francesca Bruno", 71, 75], ["Francesca Bruno", 216, 220], ["Pietro Bruno", 191, 195], ["Lucia Perrone", 211, 214], ["Amelia Clemente", 101, 110], ["Marialuisa Pastore", 121, 130], ["Teresa Ardito", 236, 236], ["Teresa Ardito", 238, 238], ["Teresa Ardito", 242, 242], ["Cosimo Clemente", 245, 245], ["Cosimo Clemente", 249, 249], ["Cosimo Clemente", 251, 251], ["Cosimo Clemente", 252, 252], ["Cosimo Clemente", 253, 253], ["Giulia Lorenti", 196, 210], ["Arcangelo Clemente", 41, 45], ["Arcangelo Clemente", 215, 215], ["Arcangelo Clemente", 237, 250], ["Marinunzia Luisi", 254, 254], ["Benedetta Clemente", 178, 178], ["Cosimo Volpe", 256, 256]];
   const lettoreDi = id => { const l = LETTORI_GINOSA.find(x => id >= x[1] && id <= x[2]); return AUDIO_GINOSA.has(id) && l ? l[0] : ''; };
   function creditoTema(k) {
     const base = k ? TombolaTemi.credit(k) : '';
     if (!base || (k !== 'ginosa' && k !== 'ginosa-bambini')) return base;
     const nomi = [...new Set(LETTORI_GINOSA.filter(l => [...AUDIO_GINOSA].some(id => id >= l[1] && id <= l[2])).map(l => l[0]))];
     const dedica = _t('\nUn pensiero ai genitori dell\'autore, Teresa Ardito e Cosimo Clemente, ai suoi parenti e agli amici che hanno collaborato.');
-    if (!nomi.length) return base + dedica;
-    return base + '. Letti dalle voci di ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0]) + ' (grazie!)' + dedica;
+    if (!nomi.length) return _t(base) + dedica;
+    const lista = nomi.length > 1 ? _t('{0} e {1}', nomi.slice(0, -1).join(', '), nomi[nomi.length - 1]) : nomi[0];
+    return _t('{0}. Letti dalle voci di {1} (grazie!)', _t(base), lista) + dedica;
   }
   const AUDIO_REV = '7';   // da cambiare quando si sostituisce un file audio: così i telefoni non tengono la copia vecchia
   const audioUrl = id => 'audio/ginosa/' + String(id).padStart(3, '0') + '.mp3?v=' + AUDIO_REV;
@@ -1193,7 +1194,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         if (state.won[p.n]) return;
         if (p.n === size ? total === size : best >= p.n) {
           state.won[p.n] = 'Cartella ' + (i + 1);
-          log(_t("🎉 {0} alla {1}!", p.name, state.won[p.n]), true);
+          log(_t("🎉 {0} alla {1}!", p.name, TombolaI18n.tp(state.won[p.n])), true);
           toast(_t("🎉 {0} alla Cartella {1}!", p.name, i + 1));
         }
       });
@@ -1384,7 +1385,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       if (need) { d.classList.add('locked'); d.dataset.lock = need; }
       if (!isPlayer) d.title = w ? _t('Tocca per togliere l\'assegnazione') : need ? _t('Prima va assegnato «') + need + '»' : _t('Tocca per segnare il premio come assegnato');
       const b = document.createElement('b'); b.textContent = p.name;
-      d.append(b, w || _t('in palio'));
+      d.append(b, w ? TombolaI18n.tp(w) : _t('in palio'));
       $('prizes').appendChild(d);
     });
 
@@ -1523,7 +1524,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '02.12.2026-g';
+  const VERSION = '03.12.2026-a';
   $('verHead').textContent = _t('versione {0}', VERSION); $('ver').textContent = _t('versione {0}', VERSION);
   { const ls = TombolaI18n.selettore(); $('langBox').innerHTML = ls ? ' · ' + ls : ''; } TombolaI18n.collega($('langBox'));
   const PREFIX = 'tombola-clm-';
@@ -1728,16 +1729,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     cp.onclick = () => { try { navigator.clipboard.writeText(roomLink()); cp.textContent = _t('✓ Copiato'); } catch (e) { link.select(); } };
     const sel = el('select'); for (let i = 1; i <= 6; i++) { const o = el('option', null, i); o.value = i; sel.appendChild(o); }
     sel.value = R.maxCards || 4; sel.onchange = () => { R.maxCards = +sel.value; save(); broadcast(); };
-    const lab = el('label', 'hint'); lab.append('Massimo cartelle a testa: ', sel);
+    const lab = el('label', 'hint'); lab.append(_t('Massimo cartelle a testa: '), sel);
     const late = el('input'); late.type = 'checkbox'; late.checked = !!R.lateCards;
     late.onchange = () => { R.lateCards = late.checked; save(); broadcast(); };
-    const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, 'Si possono prendere anche a partita iniziata');
+    const lab2 = el('label', 'hint'); lab2.style.cssText = 'display:flex;gap:6px;align-items:center'; lab2.append(late, _t('Si possono prendere anche a partita iniziata'));
     const cl = el('button', null, _t('Chiudi stanza')); cl.onclick = closeRoom;
     row.append(wa, cp, lab, aiutoBtn('maxcart'), lab2, aiutoBtn('tardi'), cl); right.append(row);
     const hp = el('div', 'row');
     const hc = el('input'); hc.type = 'checkbox'; hc.checked = !!state.hostPlays;
     hc.onchange = () => { state.hostPlays = hc.checked; if (hc.checked && !state.amChosen) state.autoMark = !kids(); save(); render(); };
-    const hl = el('label', 'hint'); hl.style.cssText = 'display:flex;gap:6px;align-items:center'; hl.append(hc, "🎟️ Gioco anch'io (le mie cartelle compaiono sotto il tabellone)");
+    const hl = el('label', 'hint'); hl.style.cssText = 'display:flex;gap:6px;align-items:center'; hl.append(hc, _t("🎟️ Gioco anch'io (le mie cartelle compaiono sotto il tabellone)"));
     const hn = el('input'); hn.type = 'text'; hn.maxLength = 20; hn.size = 14; hn.placeholder = _t('Il mio nome'); hn.value = state.hostName || '';
     hn.oninput = () => { state.hostName = hn.value; save(); };
     hp.append(hl, aiutoBtn('gioco'), hn); right.append(hp);
@@ -1747,7 +1748,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       const ac = el('input'); ac.type = 'checkbox'; ac.checked = !!R.autoPrizes;
       ac.onchange = () => { R.autoPrizes = ac.checked; save(); render(); broadcast(); };
       const al = el('label', 'hint'); al.style.cssText = 'display:flex;gap:6px;align-items:center';
-      al.append(ac, '🤖 Premi automatici: il gioco li assegna da solo (ambo, terno…) senza che i giocatori debbano chiamarli');
+      al.append(ac, _t('🤖 Premi automatici: il gioco li assegna da solo (ambo, terno…) senza che i giocatori debbano chiamarli'));
       ap.append(al, aiutoBtn('premiauto'));
     } else {
       ap.append(el('span', 'hint', _t('🤖 I premi automatici sono disponibili solo con la modalità «Dispositivi»: con le cartelle di carta il gioco non conosce le cartelle, quindi i premi si chiamano o si controllano con il QR.')));
@@ -1933,7 +1934,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     let h = '<div class="wiz-dots">' + [1, 2, 3, 4].map(i => `<i class="${i <= PG.step ? 'on' : ''}"></i>`).join('') + '</div>';
     if (PG.step === 1) {
       h += _t("<h3>Benvenuto! 👋</h3><p>Sei entrato nella stanza <b>{0}</b>. Chi estrae i numeri ti vede con il nome che scrivi qui sotto. Puoi usare anche un nome di fantasia.</p>", esc(ROOM_CODE))
-        + '<input type="text" id="pgName" maxlength="20" placeholder="Il tuo nome" autocomplete="off" style="padding:14px;font-size:1.15rem">'
+        + _t('<input type="text" id="pgName" maxlength="20" placeholder="Il tuo nome" autocomplete="off" style="padding:14px;font-size:1.15rem">')
         + _t('<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>');
     } else if (PG.step === 2) {
       if (!state.cards.length) {
@@ -1941,7 +1942,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       } else {
         const n = state.cards.length, mx = Math.max(state.maxCards || 4, n), locked = state.drawn.length > 0 && !state.late;
         h += _t('<h3>Quante cartelle vuoi?</h3><p>Ogni cartella ha i suoi numeri. Più cartelle hai, più possibilità hai di vincere, ma più numeri devi seguire. Se non sei sicuro, <b>2</b> vanno bene.</p>')
-          + `<div class="stepper" style="justify-content:center;font-size:1.6rem"><button type="button" id="pgMeno" aria-label="Meno cartelle"${locked || n <= 1 ? ' disabled' : ''}>−</button><b style="min-width:2ch;text-align:center">${n}</b><button type="button" id="pgPiu" aria-label="Più cartelle"${locked || n >= mx ? ' disabled' : ''}>+</button></div>`
+          + _t("<div class=\"stepper\" style=\"justify-content:center;font-size:1.6rem\"><button type=\"button\" id=\"pgMeno\" aria-label=\"Meno cartelle\"{0}>−</button><b style=\"min-width:2ch;text-align:center\">{1}</b><button type=\"button\" id=\"pgPiu\" aria-label=\"Più cartelle\"{2}>+</button></div>", locked || n <= 1 ? ' disabled' : '', n, locked || n >= mx ? ' disabled' : '')
           + `<p style="text-align:center">${locked ? _t('La partita è già iniziata: le cartelle non si possono più cambiare.') : _t('Puoi prenderne fino a ') + mx + '.'}</p>`
           + _t('<div class="wiz-nav"><span></span><button type="button" class="primary" id="pgNext">Avanti →</button></div>');
       }
@@ -2261,7 +2262,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const sel = $('drawerSel');
     const add = (box, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; box.appendChild(o); };
     DRAWER_GROUPS.forEach(([label, keys]) => { const g = document.createElement('optgroup'); g.label = label; keys.forEach(k => add(g, k, DRAWERS[k][0] + ' ' + DRAWERS[k][1])); sel.appendChild(g); });
-    add(sel, 'random', '🎲 A sorpresa (un personaggio a caso)');
+    add(sel, 'random', _t('🎲 A sorpresa (un personaggio a caso)'));
   })();
   const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   function pickDrawer() {
@@ -2557,8 +2558,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     const lista = wizList(), st = lista[W.step], k = W.who === 'bambini';
     $('wizCard').classList.toggle('ciao', st === 'ciao');
     if (st === 'ciao') {
-      $('wizCard').innerHTML = '<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><svg class="logo" width="92" height="92" role="img" aria-label="Tombola" style="margin:0 auto"><use href="#logoTombola"/></svg><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>'
-        + '<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>'
+      $('wizCard').innerHTML = _t('<div style="text-align:center;display:grid;gap:14px;padding:10px 0"><svg class="logo" width="92" height="92" role="img" aria-label="Tombola" style="margin:0 auto"><use href="#logoTombola"/></svg><h3 style="font-size:1.6rem">Tombola</h3><p>Ti preparo il gioco in pochi passi.</p>')
+        + _t('<button type="button" class="primary" id="wizStart" style="font-size:1.4rem;padding:16px 28px">🎲 Giochiamo!</button>')
         + _t('<button type="button" class="wiz-skip" id="wizSkip">Salta, faccio da solo</button></div>');
       $('wizStart').onclick = () => { W.step = 1; wizRender(); };
       $('wizSkip').onclick = wizSalta;
@@ -2626,8 +2627,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
         + wizOpt('lim', 'no', _t('🙅 No, basta lo schermo di questo dispositivo'), '')
         + '</div>';
     } else if (st === 'tema') {
-      h += '<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere. Toccando il menu trovi tutti gli altri temi, anche per le materie della scuola.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>'
-        + `<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`;
+      h += _t('<h3>Che tema vuoi?</h3><p>Ogni numero estratto è accompagnato da una frase del tema scelto. <b>Consigliato: i Proverbi Ginosini</b>, letti da voci vere. Toccando il menu trovi tutti gli altri temi, anche per le materie della scuola.</p><select id="wizTema" style="width:100%;padding:12px;font-size:1rem"></select>')
+        + _t(`<p style="font-size:.85rem">Ci sono tanti altri temi, anche per le materie della scuola: li trovi qui. Potrai cambiare tema in qualsiasi momento dal menu «La pallina racconta».</p>`);
     } else {
       const nome = { screen: _t('Un solo schermo'), paper: _t('Cartelle di carta'), devices: _t('Ogni giocatore col proprio dispositivo'), mixed: _t('Carta e dispositivi') }[W.play];
       const cl = k ? (TombolaTemi.LEVELS.find(l => l.key === W.level) || {}).name : '';
