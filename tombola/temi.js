@@ -1484,7 +1484,10 @@
       ["🏗️", "Ci non fabbrica e non marit d stu mun non sap mic", "Chi non costruisce e non si sposa non sa niente di questo mondo: le grandi prove della vita, come farsi una casa e una famiglia, insegnano più di ogni altra cosa"],
       ["🦽", "Ci vè cu zuopp s mbare a zuppcà", "Chi va con lo zoppo impara a zoppicare: stando con chi ha un difetto o un brutto vizio si finisce per prenderlo"],
       ["👶", "Mazz e panel fascn l fil bell", "Bastone e pane fanno i figli belli: i figli crescono bene con fermezza e cura insieme, ci vogliono regole ma anche affetto"],
-      ["🤷", "Ci fatí mang, ci non g fatí mang e beve", "Chi fatica mangia, chi non fatica mangia e beve: un detto ironico per dire che spesso chi lavora meno sta meglio di chi si dà da fare"]
+      ["🤷", "Ci fatí mang, ci non g fatí mang e beve", "Chi fatica mangia, chi non fatica mangia e beve: un detto ironico per dire che spesso chi lavora meno sta meglio di chi si dà da fare"],
+      ["🔥", "Jacque e fuoc scapp quann puot", "Dall'acqua e dal fuoco scappa quando puoi: sono pericoli da cui conviene allontanarsi in fretta, finché si è in tempo"],
+      ["🐕", "A can vecchje vuo disc zuzú", "Al cane vecchio non si dice «zuzú»: l'anziano non si chiama con il richiamo da cuccioli. Chi ha esperienza non si prende in giro né si inganna facilmente"],
+      ["🍰", "Ci sparte jáve la megghje parte", "Chi divide si prende la parte migliore: chi spartisce pensa sempre a sé stesso per primo"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
