@@ -1412,7 +1412,7 @@
       ["🍇", "Pìnnele de iaddìne e scerrübbe de candìne", "Pillole di gallina e sciroppo di cantina: uova e vino"],
       ["🗣️", "L'acque ca non ha fatte 'ngiéle stè", "L'acqua che non ha fatto in cielo sta"],
       ["🌧️", "Jàque de ggiügne arruìne u münne", "Acqua di giugno rovina il mondo"],
-      ["🗣️", "U rise n'òre mandéne tise", "Il riso un'ora mantiene teso: il riso ti sazia per un'ora"],
+      ["🗣️", "U rise n'òre mandéne tise", "Il riso ti tiene sazio per un'ora: poi torna la fame, perché è un cibo leggero e abbastanza digeribile"],
       ["🩺", "Fa scènne la cügghie", "Far calare l'ernia: essere pesante, opprimente"],
       ["🗣️", "Spénge u traìne a scennetòre", "Spinge il traino in discesa: aiutare quando non ce n'è bisogno"],
       ["🗣️", "Va d'ó patüte e lasse sta u sapüte", "Vai dall'esperto e lascia stare il colto"],
