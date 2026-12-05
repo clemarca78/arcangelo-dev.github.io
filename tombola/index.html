@@ -1018,7 +1018,16 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
     if (k === 'ginosa' || k === 'ginosa-bambini') {
       const conVoce = [];
       for (let i = 0; i < L; i++) { const t = TombolaTemi.entry(k, 1, i); if (cnt[i] === 0 && t && t.id && AUDIO_GINOSA.has(t.id)) conVoce.push(i); }
-      if (conVoce.length) { map[n] = conVoce[Math.floor(Math.random() * conVoce.length)]; return; }
+      if (conVoce.length) {
+        // Si sceglie prima un lettore a caso tra quelli che hanno ancora proverbi non usciti, poi uno dei suoi: così chi ha registrato pochi audio rientra sempre, senza far sparire chi ne ha tanti.
+        const perLettore = {};
+        conVoce.forEach(i => { const id = TombolaTemi.entry(k, 1, i).id, nome = lettoreDi(id) || '?'; (perLettore[nome] = perLettore[nome] || []).push(i); });
+        const usciti = new Set();
+        for (let i = 0; i < L; i++) if (cnt[i] > 0) { const t = TombolaTemi.entry(k, 1, i); if (t && t.id && AUDIO_GINOSA.has(t.id)) usciti.add(lettoreDi(t.id) || '?'); }
+        const tutti = Object.keys(perLettore), nuovi = tutti.filter(x => !usciti.has(x));   // prima chi non è ancora uscito in questa partita
+        const nomi = nuovi.length ? nuovi : tutti, gruppo = perLettore[nomi[Math.floor(Math.random() * nomi.length)]];
+        map[n] = gruppo[Math.floor(Math.random() * gruppo.length)]; return;
+      }
     }
     if (cnt[idx] > 0) {
       const min = Math.min(...cnt), cand = [];
@@ -1525,7 +1534,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '06.12.2026-h';
+  const VERSION = '06.12.2026-l';
   $('verHead').textContent = _t('versione {0}', VERSION); $('ver').textContent = _t('versione {0}', VERSION);
   { const ls = TombolaI18n.selettore(); $('langBox').innerHTML = ls ? ' · ' + ls : ''; } TombolaI18n.collega($('langBox'));
   const PREFIX = 'tombola-clm-';
