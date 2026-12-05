@@ -1480,7 +1480,11 @@
       ["🎃", "La fatí s chiam cucuzz a te t fet a me m puzz", "Il lavoro si chiama zucca: se puzza a te, puzza anche a me. Un modo di dire diretto e disincantato per dire che, davanti a una fatica che non piace a nessuno, nessuno ha più motivi dell'altro per farsene carico"],
       ["🧺", "Ci u panar va e ven l'amicizj se manten", "Se il cesto va e viene, l'amicizia si mantiene: se ci si scambia favori e ci si tratta bene a vicenda, l'amicizia dura a lungo"],
       ["☁️", "Ci scute ngiel mbacc le chet", "Se sputi in aria, ti ritorna in faccia: ciò che fai con cattiveria o senza pensarci finisce sempre per ritorcersi contro di te"],
-      ["🐴", "L'uocchje du patrune ngrass u cavadd", "L'occhio del padrone fa ingrassare il cavallo: se chi ha la responsabilità segue le cose da vicino, vanno meglio; delegare e sparire non basta"]
+      ["🐴", "L'uocchje du patrune ngrass u cavadd", "L'occhio del padrone fa ingrassare il cavallo: se chi ha la responsabilità segue le cose da vicino, vanno meglio; delegare e sparire non basta"],
+      ["🏗️", "Ci non fabbrica e non marit d stu mun non sap mic", "Chi non costruisce e non si sposa non sa niente di questo mondo: le grandi prove della vita, come farsi una casa e una famiglia, insegnano più di ogni altra cosa"],
+      ["🦽", "Ci vè cu zuopp s mbare a zuppcà", "Chi va con lo zoppo impara a zoppicare: stando con chi ha un difetto o un brutto vizio si finisce per prenderlo"],
+      ["👶", "Mazz e panel fascn l fil bell", "Bastone e pane fanno i figli belli: i figli crescono bene con fermezza e cura insieme, ci vogliono regole ma anche affetto"],
+      ["🤷", "Ci fati mang, ci non g fati mang e beve", "Chi fatica mangia, chi non fatica mangia e beve: un detto ironico per dire che spesso chi lavora meno sta meglio di chi si dà da fare"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
