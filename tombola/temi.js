@@ -1488,7 +1488,9 @@
       ["🔥", "Jacque e fuoc scapp quann puot", "Dall'acqua e dal fuoco scappa quando puoi: sono pericoli da cui conviene allontanarsi in fretta, finché si è in tempo"],
       ["🐕", "A can vecchje vuo disc zuzú", "Al cane vecchio non si dice «zuzú»: l'anziano non si chiama con il richiamo da cuccioli. Chi ha esperienza non si prende in giro né si inganna facilmente"],
       ["🍰", "Ci sparte jáve la megghje parte", "Chi divide si prende la parte migliore: chi spartisce pensa sempre a sé stesso per primo"],
-      ["🍷", "Mier da ngann e jacque da u nut du pet", "Il vino dalla gola e l'acqua dalla caviglia: ciò che si beve passa dalla gola, mentre l'acqua si tiene bassa, alla caviglia, per non affogare. Ogni cosa a suo modo e con misura: fai le cose come sei abituato a farle, senza esagerare"]
+      ["🍷", "Mier da ngann e jacque da u nut du pet", "Il vino dalla gola e l'acqua dalla caviglia: ciò che si beve passa dalla gola, mentre l'acqua si tiene bassa, alla caviglia, per non affogare. Ogni cosa a suo modo e con misura: fai le cose come sei abituato a farle, senza esagerare"],
+      ["🐂", "U voje disc curnut a u ciucc", "Il bue dice cornuto all'asino: chi ha i difetti più grossi rimprovera agli altri quelli che ha anche lui"],
+      ["🫏", "Attac u ciucc a do disc u patruno", "Attacca l'asino dove dice il padrone: fai quel che dice il padrone e ti troverai bene; se qualcosa va storto, ne risponde chi ha deciso"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
