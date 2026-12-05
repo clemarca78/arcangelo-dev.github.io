@@ -1490,7 +1490,8 @@
       ["🍰", "Ci sparte jáve la megghje parte", "Chi divide si prende la parte migliore: chi spartisce pensa sempre a sé stesso per primo"],
       ["🍷", "Mier da ngann e jacque da u nut du pet", "Il vino dalla gola e l'acqua dalla caviglia: ciò che si beve passa dalla gola, mentre l'acqua si tiene bassa, alla caviglia, per non affogare. Ogni cosa a suo modo e con misura: fai le cose come sei abituato a farle, senza esagerare"],
       ["🐂", "U voje disc curnut a u ciucc", "Il bue dice cornuto all'asino: chi ha i difetti più grossi rimprovera agli altri quelli che ha anche lui"],
-      ["🫏", "Attac u ciucc a do disc u patrun", "Attacca l'asino dove dice il padrone: fai quel che dice il padrone e ti troverai bene; se qualcosa va storto, ne risponde chi ha deciso"]
+      ["🫏", "Attac u ciucc a do disc u patrun", "Attacca l'asino dove dice il padrone: fai quel che dice il padrone e ti troverai bene; se qualcosa va storto, ne risponde chi ha deciso"],
+      ["🐟", "U pesc afftesc da cap", "Il pesce, quando va a male, comincia a puzzare dalla testa: i guai di un gruppo cominciano da chi sta in alto. Se chi comanda sbaglia o è disonesto, tutto il resto si guasta"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
