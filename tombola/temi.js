@@ -1487,7 +1487,8 @@
       ["🤷", "Ci fatí mang, ci non g fatí mang e beve", "Chi fatica mangia, chi non fatica mangia e beve: un detto ironico per dire che spesso chi lavora meno sta meglio di chi si dà da fare"],
       ["🔥", "Jacque e fuoc scapp quann puot", "Dall'acqua e dal fuoco scappa quando puoi: sono pericoli da cui conviene allontanarsi in fretta, finché si è in tempo"],
       ["🐕", "A can vecchje vuo disc zuzú", "Al cane vecchio non si dice «zuzú»: l'anziano non si chiama con il richiamo da cuccioli. Chi ha esperienza non si prende in giro né si inganna facilmente"],
-      ["🍰", "Ci sparte jáve la megghje parte", "Chi divide si prende la parte migliore: chi spartisce pensa sempre a sé stesso per primo"]
+      ["🍰", "Ci sparte jáve la megghje parte", "Chi divide si prende la parte migliore: chi spartisce pensa sempre a sé stesso per primo"],
+      ["🍷", "Mier da ngann e jacque da u nut du pet", "Vino dalla gola e acqua dalla caviglia: ogni cosa con la sua misura. Si beve il vino, ma l'acqua si tiene bassa, alla caviglia, per non affogare. Fai le cose come sei abituato a farle, senza esagerare"]
     ] }
   };
   GINOSA.ginosa.items.forEach((it, i) => { it.id = i + 1; });   // numero della frase (identifica la registrazione audio), anche nella versione per bambini
