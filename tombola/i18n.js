@@ -85,6 +85,7 @@
   }
 
   g._t = t;
-  g.TombolaI18n = { lang, LANGS, t, tp, add, pagina, selettore, collega, voce: LANGS[lang].voce, tradotta: lang !== 'it' };
+  g.TombolaI18n = { proverbi: null, lang, LANGS, t, tp, add, pagina, selettore, collega, voce: LANGS[lang].voce, tradotta: lang !== 'it' };
   if (lang !== 'it') document.write('<script src="lang/' + lang + '.js"><\/script>');
+  if (lang === 'en') document.write('<script src="lang/proverbi-en.js"><\/script>');
 })(window);

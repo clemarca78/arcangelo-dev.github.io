@@ -1279,7 +1279,8 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
       h += `<div class="dec">${decomp(last)} · ${last % 2 ? 'dispari' : 'pari'}</div>`;
     }
     if ($('smorfia').checked) {
-      h += `<div class="smorf"><b>${esc(e.e)}</b>${e.d ? esc(e.d) + ' <i>— ' + esc(e.it) + '</i>' : esc(e.it)}</div>`;
+      const pv = e.d && e.id && TombolaI18n.proverbi && TombolaI18n.proverbi[e.id];   // traduzione inglese del proverbio, se la lingua è l'inglese
+      h += `<div class="smorf"><b>${esc(e.e)}</b>${e.d ? esc(e.d) + ' <i>— ' + esc(pv ? pv[0] : e.it) + '</i>' + (pv && pv[1] ? '<br><small>« ' + esc(pv[1]) + ' »</small>' : '') : esc(e.it)}</div>`;
       const lettore = e.id ? lettoreDi(e.id) : '';
       if (lettore) h += _t("<div class=\"voce\">🎙️ Voce di {0}</div>", esc(lettore));
     }
@@ -1540,7 +1541,7 @@ L'aneme 'o priatorio|le anime del purgatorio|🕯️|le stelle|⭐
   // Il dispositivo del maestro (host) decide tutto: estrae, distribuisce le cartelle e verifica i premi.
   // I giocatori si collegano con il codice stanza; nessun server di gioco.
   // Versione dell'app (da aggiornare a ogni modifica): compare in alto e in fondo alla pagina, anche sui telefoni dei giocatori.
-  const VERSION = '08.12.2026-a';
+  const VERSION = '09.12.2026-a';
   $('verHead').textContent = _t('versione {0}', VERSION); $('ver').textContent = _t('versione {0}', VERSION);
   { const ls = TombolaI18n.selettore(); $('langBox').innerHTML = ls ? ' · ' + ls : ''; } TombolaI18n.collega($('langBox'));
   const PREFIX = 'tombola-clm-';
